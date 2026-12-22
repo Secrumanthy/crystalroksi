@@ -1,0 +1,2641 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Emerald Roksi (Crystal Roksi) — Питомник донских сфинксов</title>
+  <meta name="description" content="Монопородный питомник донских сфинксов Emerald Roksi (Crystal Roksi), система WCF, клуб РосКош. Котята, производители и выпускники в Калининградской области." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <!-- TopoJSON для точных географических контуров карты мира -->
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+
+  <!-- Шрифты -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F7F4EF',
+            sand: '#EFEAE2',
+            surface: '#FDFBF7',
+            ink: '#1C1B1A',
+            muted: '#635D56',
+            emeraldDeep: '#2F483E',
+            emeraldHover: '#22362E',
+            copper: '#A8643B',
+            copperSoft: '#F3E6DC'
+          },
+          fontFamily: {
+            sans: ['"Manrope"', 'system-ui', 'sans-serif'],
+            mono: ['"Geist Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      background-color: #F7F4EF;
+      color: #1C1B1A;
+      font-family: 'Manrope', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    /* Защита от авто-зума полей ввода в Safari на iOS */
+    @media (max-width: 640px) {
+      input, textarea, select {
+        font-size: 16px !important;
+      }
+    }
+
+    /* Безопасные отступы для iPhone с нижней полоской Home */
+    #cookieBanner {
+      bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+
+    /* Отключаем 3D-наклон на сенсорных экранах (iOS/Android) для плавного скролла */
+    @media (hover: none) and (pointer: coarse) {
+      .tilt-card:hover {
+        transform: none;
+      }
+      .tilt-glare {
+        display: none;
+      }
+    }
+
+    .font-mono-code {
+      font-family: 'Geist Mono', monospace;
+    }
+
+    .paper-grain {
+      background-image: radial-gradient(rgba(47, 72, 62, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Умная фиксированная шапка (без opacity, чтобы backdrop-filter не мигал при появлении) */
+    #siteHeader {
+      transition: transform 0.45s var(--ease-editorial);
+    }
+    #siteHeader.is-hidden {
+      transform: translateY(calc(-100% - 100px));
+    }
+
+    /* Матовое стекло (базовое) — чистое, почти прозрачное с глубоким размытием */
+    .liquid-glass {
+      background: rgba(253, 251, 247, 0.24);
+      backdrop-filter: blur(28px) saturate(140%);
+      -webkit-backdrop-filter: blur(28px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      box-shadow:
+        0 18px 40px -16px rgba(28, 27, 26, 0.14),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
+    }
+
+    /* Жидкое стекло (Hero-карточка) — глубокая оптическая размытость без «молочной» плёнки */
+    .hero-liquid-glass {
+      background: rgba(247, 244, 239, 0.22);
+      backdrop-filter: blur(36px) saturate(150%);
+      -webkit-backdrop-filter: blur(36px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow:
+        0 24px 54px -20px rgba(28, 27, 26, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    /* Тёмное стекло для бейджа Best in Show поверх фото */
+    .liquid-glass-dark {
+      background: rgba(28, 27, 26, 0.62);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 18px 38px -12px rgba(28, 27, 26, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    /* Декоративные свечения на фоне Hero */
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(85px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Плавное покачивание мини-карточки и бейджа */
+    @keyframes floatA {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes floatB {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(8px); }
+    }
+    .float-a { animation: floatA 6s var(--ease-editorial) infinite; }
+    .float-b { animation: floatB 7s var(--ease-editorial) infinite; }
+
+    /* Плавный аккордеон FAQ */
+    .faq-answer {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.38s var(--ease-editorial), opacity 0.3s ease;
+      opacity: 0;
+    }
+    .faq-answer-inner {
+      overflow: hidden;
+    }
+    .faq-item.is-open .faq-answer {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .faq-icon {
+      transition: transform 0.32s var(--ease-editorial);
+    }
+    .faq-item.is-open .faq-icon {
+      transform: rotate(45deg);
+    }
+
+    /* Плавная смена контента в «4 типа покрова» и «Выставки и пресса» */
+    .smooth-swap {
+      transition: opacity 0.22s ease, transform 0.28s var(--ease-editorial);
+    }
+    .smooth-swap.is-swapping {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    /* 3D-наклон карточек */
+    .tilt-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s var(--ease-editorial), box-shadow 0.45s var(--ease-editorial);
+      will-change: transform;
+    }
+    .tilt-glare {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background: radial-gradient(
+        420px circle at var(--gx, 50%) var(--gy, 50%),
+        rgba(255, 255, 255, 0.5),
+        transparent 65%
+      );
+      z-index: 15;
+    }
+    .tilt-card:hover .tilt-glare {
+      opacity: 1;
+    }
+
+    /* Появление секций при скролле */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s var(--ease-editorial), transform 0.7s var(--ease-editorial);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Пословное проявление слогана */
+    .tagline-word {
+      display: inline-block;
+      margin-right: 0.26em;
+      opacity: 0.24;
+      transform: translateY(6px);
+      transition: opacity 0.55s var(--ease-editorial), transform 0.55s var(--ease-editorial);
+    }
+    .tagline-word.is-lit {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Плавный переход между страницами */
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-transition {
+      animation: viewFadeIn 0.42s var(--ease-editorial) forwards;
+    }
+  </style>
+</head>
+<body class="paper-grain min-h-screen flex flex-col selection:bg-emeraldDeep selection:text-cream">
+
+  <!-- СЛУЖЕБНАЯ ПАНЕЛЬ ПРОТОТИПА -->
+  <div id="protoBar" class="bg-ink text-cream text-xs relative z-50 border-b border-copper/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-copper"></span>
+        <span class="text-cream/85 font-medium">Прототип · Переключатель режима (не виден обычным посетителям)</span>
+      </div>
+      <div class="inline-flex rounded-full bg-white/10 p-0.5 border border-white/10">
+        <button id="modeBtnSite" onclick="switchMode('site')"
+          class="px-3.5 py-1 rounded-full font-semibold transition bg-cream text-ink shadow-sm">
+          Витрина питомника
+        </button>
+        <button id="modeBtnAdmin" onclick="switchMode('admin')"
+          class="px-3.5 py-1 rounded-full font-semibold transition text-cream/85 hover:text-white flex items-center gap-1.5">
+          <span>Кабинет Оксаны</span>
+          <span class="bg-copper text-white text-[10px] px-1.5 py-0.5 rounded-full uppercase tracking-wider">Админка</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ -->
+  <div id="toastDock" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ПЛАШКА УВЕДОМЛЕНИЯ О COOKIE (под модалками z-[60], чтобы не перекрывать кнопку закрытия на телефоне) -->
+  <div id="cookieBanner" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-md z-[55] liquid-glass rounded-2xl p-4 sm:p-5 border border-copper/30 shadow-2xl view-transition">
+    <div class="flex items-start gap-3">
+      <div class="w-9 h-9 rounded-xl bg-copperSoft text-copper flex items-center justify-center shrink-0">
+        <i class="ph ph-cookie text-lg"></i>
+      </div>
+      <div class="text-xs text-muted leading-relaxed">
+        <strong class="text-ink block mb-1">Мы используем файлы cookie</strong>
+        Сайт использует только необходимые технические cookie для корректной работы страниц. Продолжая пользоваться сайтом, вы соглашаетесь с
+        <button onclick="openPrivacyModal()" class="text-emeraldDeep font-semibold underline decoration-copper/60 underline-offset-2 hover:text-copper transition">Политикой конфиденциальности</button>.
+      </div>
+    </div>
+    <div class="mt-3.5 flex items-center justify-end gap-2">
+      <button onclick="openPrivacyModal()" class="px-3.5 py-2 rounded-xl bg-sand text-ink text-xs font-semibold hover:bg-copperSoft transition">
+        Подробнее
+      </button>
+      <button onclick="acceptCookies()" class="px-4 py-2 rounded-xl bg-emeraldDeep text-cream text-xs font-semibold hover:bg-emeraldHover border border-copper/40 transition">
+        Понятно, принять
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- РЕЖИМ 1: ПУБЛИЧНАЯ ВИТРИНА ПИТОМНИКА                                   -->
+  <!-- ===================================================================== -->
+  <div id="siteShell" class="flex-1 flex flex-col overflow-x-hidden">
+
+    <!-- ПЛАВАЮЩАЯ НАВИГАЦИЯ (поднята ближе к верхнему краю, динамически учитывает полоску прототипа) -->
+    <header id="siteHeader" class="fixed top-12 left-0 right-0 z-40 px-3 sm:px-6 pointer-events-none">
+      <div class="pointer-events-auto max-w-7xl mx-auto liquid-glass rounded-full px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3" style="transform: translateZ(0);">
+        <!-- Логотип -->
+        <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left pl-1 shrink-0">
+          <div class="w-9 h-9 rounded-full bg-emeraldDeep text-cream border border-copper/50 flex items-center justify-center font-bold text-sm shadow-sm">
+            ER
+          </div>
+          <div class="leading-none">
+            <div class="text-base sm:text-lg font-bold text-ink tracking-tight">Emerald Roksi</div>
+            <div class="font-mono-code text-[10px] uppercase tracking-[0.14em] text-copper mt-0.5">Crystal Roksi · DSX</div>
+          </div>
+        </button>
+
+        <!-- Десктоп-навигация (все 7 разделов) -->
+        <nav aria-label="Основная навигация" class="hidden xl:flex items-center gap-1 text-xs font-semibold">
+          <button data-nav="home" onclick="navigate('home')" class="nav-pill px-3 py-2 rounded-full transition">Главная</button>
+          <button data-nav="kittens" onclick="navigate('kittens')" class="nav-pill px-3 py-2 rounded-full transition flex items-center gap-1.5">
+            <span>Котята для вас</span>
+            <span id="navKittenCount" class="px-1.5 py-0.5 rounded-full bg-copper text-white font-mono-code text-[10px]">2</span>
+          </button>
+          <button data-nav="breeders" onclick="navigate('breeders')" class="nav-pill px-3 py-2 rounded-full transition">Производители</button>
+          <button data-nav="archive" onclick="navigate('archive')" class="nav-pill px-3 py-2 rounded-full transition">Выпускники и Архив</button>
+          <button data-nav="retired" onclick="navigate('retired')" class="nav-pill px-3 py-2 rounded-full transition">Завершившие работу</button>
+          <button data-nav="videos" onclick="navigate('videos')" class="nav-pill px-3 py-2 rounded-full transition">Видеосюжеты</button>
+          <button data-nav="contacts" onclick="navigate('contacts')" class="nav-pill px-3 py-2 rounded-full transition">Контакты</button>
+        </nav>
+
+        <!-- Правые действия -->
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="headerPhoneLink" href="tel:+79097775026"
+            class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emeraldDeep text-cream text-xs font-semibold hover:bg-emeraldHover border border-copper/40 transition shadow-sm">
+            <i class="ph ph-phone text-copperSoft text-sm"></i>
+            <span id="headerPhoneText">8 909 777 50 26</span>
+          </a>
+          <button id="mobileNavBtn" onclick="toggleMobileNav()" aria-label="Открыть меню" aria-expanded="false"
+            class="xl:hidden w-10 h-10 rounded-full bg-sand text-ink border border-copper/25 flex items-center justify-center hover:bg-copperSoft transition">
+            <i class="ph ph-list text-xl"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Мобильное меню с подсветкой активного раздела и кнопкой звонка -->
+      <div id="mobileNavDrawer" class="hidden xl:hidden pointer-events-auto mt-2 max-w-md ml-auto liquid-glass rounded-3xl p-4 space-y-1 shadow-xl">
+        <button data-mobile-nav="home" onclick="navigate('home'); closeMobileNav()" class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-sand/80 transition">Главная</button>
+        <button data-mobile-nav="kittens" onclick="navigate('kittens'); closeMobileNav()" class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-sand/80 transition flex justify-between items-center">
+          <span>Котята для вас</span>
+          <span id="mobileKittenCount" class="px-2 py-0.5 rounded-full bg-copper text-white font-mono-code text-xs">2</span>
+        </button>
+        <button data-mobile-nav="breeders" onclick="navigate('breeders'); closeMobileNav()" class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-sand/80 transition">Производители</button>
+        <button data-mobile-nav="archive" onclick="navigate('archive'); closeMobileNav()" class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-sand/80 transition">Выпускники и Архив</button>
+        <button data-mobile-nav="retired" onclick="navigate('retired'); closeMobileNav()" class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-sand/80 transition">Завершившие работу</button>
+        <button data-mobile-nav="videos" onclick="navigate('videos'); closeMobileNav()" class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-sand/80 transition">Видеосюжеты</button>
+        <button data-mobile-nav="contacts" onclick="navigate('contacts'); closeMobileNav()" class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-sand/80 transition">Контакты</button>
+        <div class="pt-2 mt-2 border-t border-ink/10 sm:hidden">
+          <a id="mobilePhoneLink" href="tel:+79097775026"
+            class="w-full py-3 px-4 rounded-2xl bg-emeraldDeep text-cream text-sm font-semibold flex items-center justify-center gap-2 border border-copper/40">
+            <i class="ph ph-phone text-copperSoft text-base"></i>
+            <span id="mobilePhoneText">8 909 777 50 26</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- ОСНОВНАЯ ОБЛАСТЬ -->
+    <main id="siteMain" class="flex-1 overflow-x-hidden pt-24 sm:pt-28"></main>
+
+    <!-- ПОДВАЛ С ПОЛИТИКОЙ КОНФИДЕНЦИАЛЬНОСТИ -->
+    <footer class="mt-20 border-t border-copper/25 bg-sand/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div>
+          <div class="text-2xl font-bold text-ink tracking-tight">Emerald Roksi</div>
+          <div class="font-mono-code text-[11px] uppercase tracking-widest text-copper mt-1">Crystal Roksi · DSX Cattery</div>
+          <p class="text-sm text-muted mt-4 leading-relaxed">
+            Монопородный питомник донских сфинксов. Зарегистрирован в системе WCF, РОО Фелинологический клуб «РосКош» (г. Москва).
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-mono-code text-[11px] uppercase tracking-widest text-copper mb-3">Разделы</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="navigate('home')" class="hover:text-copper transition">Главная</button></li>
+            <li><button onclick="navigate('kittens')" class="hover:text-copper transition">Котята для вас</button></li>
+            <li><button onclick="navigate('breeders')" class="hover:text-copper transition">Производители</button></li>
+            <li><button onclick="navigate('archive')" class="hover:text-copper transition">Выпускники и Архив</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-mono-code text-[11px] uppercase tracking-widest text-copper mb-3">Информация</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="navigate('retired')" class="hover:text-copper transition">Завершившие работу</button></li>
+            <li><button onclick="navigate('videos')" class="hover:text-copper transition">Видеосюжеты</button></li>
+            <li><button onclick="navigate('contacts')" class="hover:text-copper transition">Контакты и доставка</button></li>
+            <li><button onclick="openPrivacyModal()" class="text-emeraldDeep font-semibold underline decoration-copper/60 underline-offset-4 hover:text-copper transition">Политика конфиденциальности</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-mono-code text-[11px] uppercase tracking-widest text-copper mb-3">Заводчик</h4>
+          <div class="font-bold text-ink" id="footerOwner">Оксана Бойко</div>
+          <div class="text-sm text-muted mt-1" id="footerCity">Россия, Калининградская область, г. Гурьевск</div>
+          <div class="text-sm font-semibold text-emeraldDeep mt-3" id="footerPhone">8 909 777 50 26</div>
+          <div class="text-sm text-muted mt-0.5" id="footerEmail">Oksana.boyko.81@mail.ru</div>
+        </div>
+      </div>
+      <div class="border-t border-ink/10 py-4 px-4 text-center text-xs text-muted flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+        <span>© Питомник донских сфинксов «Emerald Roksi» (crystalroksi.ru)</span>
+        <span class="text-copper">•</span>
+        <button onclick="openPrivacyModal()" class="hover:text-copper transition underline underline-offset-2">Политика конфиденциальности (152-ФЗ)</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- РЕЖИМ 2: КАБИНЕТ ОКСАНЫ (АДМИН-ПАНЕЛЬ)                                 -->
+  <!-- ===================================================================== -->
+  <div id="adminShell" class="hidden flex-1 bg-sand/60 overflow-x-hidden">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div class="liquid-glass rounded-3xl p-6 sm:p-8 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 font-mono-code text-[11px] uppercase tracking-wider text-copper bg-copperSoft px-3 py-1 rounded-full border border-copper/20">
+            <i class="ph ph-sparkle"></i>
+            <span>Личный кабинет владельца</span>
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-bold text-ink mt-2">Здравствуйте, Оксана!</h1>
+          <p class="text-sm text-muted mt-1">
+            Добавляйте котят, переносите выпускников в архив одной кнопкой, публикуйте новости с выставок и обновляйте контакты.
+          </p>
+        </div>
+        <button onclick="switchMode('site')"
+          class="self-start sm:self-center inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emeraldDeep text-cream text-sm font-semibold hover:bg-emeraldHover border border-copper/40 transition shadow-sm">
+          <span>Вернуться на сайт</span>
+          <i class="ph ph-arrow-right"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+        <button id="admTabKittens" onclick="switchAdminTab('kittens')"
+          class="adm-tab p-4 rounded-2xl text-left border transition bg-emeraldDeep text-cream border-copper/50 shadow-md">
+          <i class="ph ph-paw-print text-2xl mb-1 block text-copperSoft"></i>
+          <div class="font-bold text-base">Котята</div>
+          <div class="text-xs opacity-80" id="admKittenStat">3 на витрине</div>
+        </button>
+        <button id="admTabShows" onclick="switchAdminTab('shows')"
+          class="adm-tab p-4 rounded-2xl text-left border transition liquid-glass text-ink hover:border-copper/40">
+          <i class="ph ph-trophy text-2xl mb-1 block text-copper"></i>
+          <div class="font-bold text-base">Выставки и новости</div>
+          <div class="text-xs text-muted">Добавить победу или запись</div>
+        </button>
+        <button id="admTabContacts" onclick="switchAdminTab('contacts')"
+          class="adm-tab p-4 rounded-2xl text-left border transition liquid-glass text-ink hover:border-copper/40">
+          <i class="ph ph-phone-call text-2xl mb-1 block text-emeraldDeep"></i>
+          <div class="font-bold text-base">Контакты</div>
+          <div class="text-xs text-muted">Телефон, почта, приветствие</div>
+        </button>
+      </div>
+
+      <div id="adminMain"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-[60] bg-ink/55 backdrop-blur-md flex items-center justify-center p-4" onclick="onModalBackdrop(event)">
+    <div id="modalBody" class="bg-surface rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative border border-copper/30"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ДАННЫЕ ПИТОМНИКА EMERALD ROKSI (CRYSTAL ROKSI)
+    // =========================================================================
+    const COAT_TYPES = [
+      {
+        id: 'naked',
+        name: 'Голые',
+        alias: '«Резиновые» / «пластилиновые»',
+        code: 'DSX Naked',
+        photo: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=1000&q=85',
+        desc: 'Абсолютно бесшёрстные кошки с горячей, эластичной, бархатистой кожей и выразительными складочками. Обожают спать под одеялом и чувствовать тепло человека.',
+        care: 'Купание мягким шампунем раз в 1–2 недели или протирание влажными салфетками без спирта, защита от прямого солнца.'
+      },
+      {
+        id: 'velour',
+        name: 'Велюр',
+        alias: 'Нежный микро-ворс 1–2 мм',
+        code: 'DSX Velour',
+        photo: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=1000&q=85',
+        desc: 'Кожа покрыта тончайшим бархатистым пушком, напоминающим кожицу персика. С возрастом часть велюровых сфинксов «раздевается» до полностью голого состояния.',
+        care: 'Минимальный уход за кожей, регулярная чистка ушек и аккуратное подстригание когтей.'
+      },
+      {
+        id: 'flock',
+        name: 'Флок',
+        alias: 'Эффект тонкой замши',
+        code: 'DSX Flock',
+        photo: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1000&q=85',
+        desc: 'Ультракороткий, плотный, шелковистый ворс. Визуально кошка кажется почти голой, а на ощупь — невероятно мягкой, словно тёплая замша.',
+        care: 'Периодическое купание тёплой водой и уютная лежанка без сквозняков.'
+      },
+      {
+        id: 'brush',
+        name: 'Браш',
+        alias: 'Мягкая извитая шерсть',
+        code: 'DSX Brush',
+        photo: 'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?auto=format&fit=crop&w=1000&q=85',
+        desc: 'Обладают тем же «целовательным», человекоориентированным характером донского сфинкса, но имеют необычную волнистую шерсть, которая может меняться с возрастом.',
+        care: 'Не требуют частого мытья, как полностью голые сфинксы, при этом сохраняют высокий температурный обмен породы.'
+      }
+    ];
+
+    const FAQ_ITEMS = [
+      {
+        q: 'С какими документами переезжает котёнок?',
+        a: 'Переезд возможен после полной вакцинации, карантина и актировки в клубе «РосКош» (система WCF). Вместе с малышом передаются метрика WCF, ветеринарный паспорт с отметками о прививках и рекомендации по уходу.'
+      },
+      {
+        q: 'Возможна ли бережная доставка по России и Европе?',
+        a: 'Да. Выпускники питомника живут не только в Калининградской области, но и в Москве, Сочи, Краснодарском крае, Улан-Удэ, Петропавловске-Камчатском, Таллине и Шауляе. Помогаем организовать проверенную авиа- или автодоставку.'
+      },
+      {
+        q: 'Как ухаживать за кожей донского сфинкса?',
+        a: 'Полностью голых сфинксов достаточно купать мягким шампунем раз в 1–2 недели или протирать салфетками без спирта, а также защищать от прямого палящего солнца. Велюр, флок и браш требуют ещё меньше водных процедур.'
+      },
+      {
+        q: 'Как сфинксы уживаются с детьми и другими животными?',
+        a: 'Отлично. Котята растут в домашней атмосфере, приучены к рукам, не проявляют агрессии и обожают общение. Поскольку порода очень человекоориентирована и не любит долгого одиночества, компания второго питомца только приветствуется.'
+      },
+      {
+        q: 'Как происходит резервирование котёнка?',
+        a: 'После знакомства с малышом (лично в г. Гурьевске или по видеосвязи) мы закрепляем за вами выбранного котёнка. До момента переезда вы регулярно получаете фото и видео его взросления.'
+      },
+      {
+        q: 'Как проходит адаптация в новом доме?',
+        a: 'Все котята приучены к лотку, когтеточке и сбалансированному питанию. Первые 2–3 дня малышу важно тепло, спокойный голос и привычный наполнитель — мы остаёмся на связи и подсказываем на каждом этапе.'
+      }
+    ];
+
+    const state = {
+      mode: 'site',
+      page: 'home',
+      adminTab: 'kittens',
+      activeCoatId: 'naked',
+      activeTimelineYear: '2024',
+      activeMapCity: 'kaliningrad',
+      hoveredMapCity: null,
+      openFaq: 0,
+      kittenFilter: 'all',
+      archiveSearch: '',
+      archiveYear: 'all',
+
+      settings: {
+        breeder: 'Оксана Бойко',
+        phone: '8 909 777 50 26',
+        email: 'Oksana.boyko.81@mail.ru',
+        city: 'Россия, Калининградская область, г. Гурьевск',
+        club: 'WCF · РОО ФК «РосКош» (г. Москва)',
+        welcomeText: 'Питомник донских сфинксов Emerald Roksi (Crystal Roksi). Заводчик Оксана Бойко. Наши котята растут в семье, в атмосфере ласки и тепла, переезжают в новый дом с метрикой WCF и прививками по возрасту.'
+      },
+
+      kittens: [
+        {
+          id: 'k1',
+          name: 'Елисей Emerald Roksi',
+          gender: 'Кот (1.0)',
+          birthDate: '14.10.2026',
+          dsx: 'DSX 1.0 a 09',
+          colorPlain: 'Голубой с белым (биколор)',
+          coat: 'Голый',
+          mother: 'Kukla NatalyDon (окрас n)',
+          father: 'Царь Николай Emerald Roksi (окрас a)',
+          status: 'Свободен',
+          photo: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=900&q=85',
+          note: 'Очень ласковый, ручной мальчик с выразительными миндалевидными глазами и мягкими складочками. Первый бежит встречать у двери и засыпает на плече.'
+        },
+        {
+          id: 'k2',
+          name: 'Есения Младшая Emerald Roksi',
+          gender: 'Кошка (0.1)',
+          birthDate: '14.10.2026',
+          dsx: 'DSX 0.1 g',
+          colorPlain: 'Голубо-кремовая черепаха',
+          coat: 'Велюр',
+          mother: 'Kukla NatalyDon (окрас n)',
+          father: 'Царь Николай Emerald Roksi (окрас a)',
+          status: 'Свободен',
+          photo: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=900&q=85',
+          note: 'Изящная девочка с нежным персиковым напылением велюра и аристократичной осанкой античной статуэтки. Любит тихие игры и тепло.'
+        },
+        {
+          id: 'k3',
+          name: 'Ерофей Emerald Roksi',
+          gender: 'Кот (1.0)',
+          birthDate: '14.10.2026',
+          dsx: 'DSX 1.0 e',
+          colorPlain: 'Кремовый',
+          coat: 'Флок',
+          mother: 'Kukla NatalyDon (окрас n)',
+          father: 'Царь Николай Emerald Roksi (окрас a)',
+          status: 'Резерв',
+          photo: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=85',
+          note: 'Тёплый кремовый окрас, спокойный и рассудительный характер. Готовится к переезду после полной вакцинации и актировки в клубе.'
+        }
+      ],
+
+      breeders: [
+        {
+          name: 'Kukla NatalyDon',
+          role: 'Племенная кошка',
+          dsx: 'DSX 0.1 n (black)',
+          birth: '16.08.2024',
+          parents: 'Отец: Filipp NatalyDon (GICH)',
+          titles: 'Племенная программа Emerald Roksi',
+          photo: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=900&q=85'
+        },
+        {
+          name: 'Gotika Don Moy Kapriz & Ketrin Ket* RU',
+          role: 'Племенная кошка',
+          dsx: 'DSX 0.1 g (голубой черепаховый)',
+          birth: '—',
+          parents: 'Питомник «Дон Мой Каприз» & Ketrin Ket* RU',
+          titles: 'Чемпион породы AFC (Осенний блюз, 2 место среди взрослых)',
+          photo: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=900&q=85'
+        },
+        {
+          name: 'Daryana Gold TaMerLan',
+          role: 'Племенная кошка',
+          dsx: 'DSX 0.1 f 33 (чёрная черепаха пойнт)',
+          birth: '—',
+          parents: 'Питомник Gold TaMerLan',
+          titles: 'CAC WCF, Nom BIS, Best Opposite Sex, Лучшая II в породе AFC',
+          photo: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=85'
+        }
+      ],
+
+      retired: [
+        {
+          name: 'Etalon Cattery «Emerald Roksi»',
+          dsx: 'DSX 1.0 a (голубой)',
+          achievements: 'Best Opp.Sex, Nom BIS (WCF FAVORITE CAT’S). Отец многих выпускников 2025–2026 гг.',
+          photo: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=900&q=85'
+        },
+        {
+          name: 'Eseniya Cattery «Emerald Roksi»',
+          dsx: 'DSX 0.1 a 03 (голубой биколор)',
+          achievements: 'Best in Show редких пород — 1 место, Best of Best — 3 место, Nom BIS.',
+          photo: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=900&q=85'
+        },
+        {
+          name: 'Juliana Gold TaMerLan',
+          dsx: 'DSX 0.1 a 33 (блю-пойнт)',
+          achievements: 'CAC WCF, Лучшая в окрасе AFC. Заслуженный отдых в любящей семье.',
+          photo: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=85'
+        },
+        {
+          name: 'Cordial Gold TaMerLan',
+          dsx: 'DSX 1.0 a 09 (голубой с белым)',
+          achievements: 'Чемпион AFC, Международный чемпион (открыт GICH), 3 место BEST of BEST WCF.',
+          photo: 'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?auto=format&fit=crop&w=900&q=85'
+        }
+      ],
+
+      // Полная база 32 выпускников
+      archive: [
+        { name: 'Цветик', date: '01.05.2026', year: '2026', color: 'DSX 1.0 g (голубой черепаховый)', father: 'Etalon Emerald Roksi', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'г. Светлый' },
+        { name: 'Цирилла', date: '01.05.2026', year: '2026', color: 'DSX 1.0 а (голубой)', father: 'Etalon Emerald Roksi', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'г. Гурьевск' },
+        { name: 'Царь Николай', date: '01.05.2026', year: '2026', color: 'DSX 1.0 а (голубой)', father: 'Etalon Emerald Roksi', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'Удержан питомником' },
+        { name: 'Тайфун', date: '01.05.2026', year: '2026', color: 'DSX 1.0 е (кремовый)', father: 'Etalon Emerald Roksi', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'г. Калининград' },
+        { name: 'Huligan', date: '07.11.2025', year: '2025', color: 'DSX 1.0 а (голубой)', father: 'Etalon Emerald Roksi', mother: 'Kukla Nataly Don (г. Ставрополь)', city: 'г. Калининград' },
+        { name: 'Umnitsa', date: '02.10.2025', year: '2025', color: 'DSX 0.1 g (голубой черепаховый)', father: 'Etalon Emerald Roksi', mother: 'Daryana Gold TaMerLan', city: 'п. Взморье' },
+        { name: 'Uran', date: '02.10.2025', year: '2025', color: 'DSX 1.0 n (чёрный)', father: 'Etalon Emerald Roksi', mother: 'Daryana Gold TaMerLan', city: 'г. Калининград' },
+        { name: 'Serge', date: '07.08.2025', year: '2025', color: 'DSX 1.0 а (голубой)', father: 'Etalon Emerald Roksi', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'г. Калининград' },
+        { name: 'S* Caerus', date: '07.08.2025', year: '2025', color: 'DSX 1.0 е (кремовый)', father: 'Etalon Emerald Roksi', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'г. Калининград' },
+        { name: 'Stepa', date: '07.08.2025', year: '2025', color: 'DSX 1.0 a (blue)', father: 'Etalon Emerald Roksi', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'г. Калининград' },
+        { name: 'Obereg', date: '26.05.2025', year: '2025', color: 'DSX 1.0 a (blue)', father: 'Etalon a Emerald Roksi', mother: 'Eseniya a 03 Emerald Roksi', city: 'г. Калининград' },
+        { name: 'Ophelia', date: '26.05.2025', year: '2025', color: 'DSX 0.1 a03 (blue bicolor)', father: 'Etalon a Emerald Roksi', mother: 'Eseniya a 03 Emerald Roksi', city: 'г. Москва' },
+        { name: 'Hector', date: '27.10.2024', year: '2024', color: 'DSX 1.0 а (голубой)', father: 'Cordial Gold TaMerLan а09', mother: 'Daryana Gold TaMerLan f 33', city: 'г. Светлогорск' },
+        { name: 'Elton', date: '04.03.2024', year: '2024', color: 'DSX e09 (кремовый с белым)', father: 'Cordial Gold TaMerLan a 09', mother: 'Daryana Gold TaMerLan f 33', city: 'п. Ясное' },
+        { name: 'Daiquiri', date: '19.01.2024', year: '2024', color: 'DSX g09', father: 'Cordial a09 Gold TaMerLan', mother: 'Gotika g Don Moy Kapriz+ Ketrin Ket* RU', city: 'г. Москва' },
+        { name: 'Dayana', date: '19.01.2024', year: '2024', color: 'DSX g09 (голубо-кремовая черепаха с белым)', father: 'Cordial Gold TaMerLan a 09', mother: 'Gotika g Don Moy Kapriz+ Ketrin Ket* RU', city: 'г. Москва' },
+        { name: 'Danara', date: '19.01.2024', year: '2024', color: 'DSX 0.1 f09 (чёрная черепаха с белым)', father: 'Cordial Gold TaMerLan a 09', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'Краснодарский край' },
+        { name: 'Diamond', date: '19.01.2024', year: '2024', color: 'DSX 1.0 а (голубой)', father: 'Cordial Gold TaMerLan a 09', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'г. Сочи' },
+        { name: 'Daromir', date: '19.01.2024', year: '2024', color: 'DSX 1.0 e09 (кремовый с белым)', father: 'Cordial Gold TaMerLan a 09', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'г. Калининград' },
+        { name: 'Damian', date: '19.01.2024', year: '2024', color: 'DSX 1.0 a09 (голубой с белым)', father: 'Cordial Gold TaMerLan a 09', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'Краснодарский край' },
+        { name: 'Favorit', date: '17.04.2024', year: '2024', color: 'DSX 1.0 a09 (голубой с белым)', father: 'Cordial Gold TaMerLan a 09', mother: 'Juliana Gold TaMerLan a 33', city: 'г. Калининград' },
+        { name: 'Fayaks', date: '17.04.2024', year: '2024', color: 'DSX 1.0 a09 (голубой с белым)', father: 'Cordial Gold TaMerLan a 09', mother: 'Juliana Gold TaMerLan a 33', city: 'г. Таллин, Эстония' },
+        { name: 'Ferz', date: '17.04.2024', year: '2024', color: 'DSX 1.0 a (голубой)', father: 'Cordial Gold TaMerLan a 09', mother: 'Juliana Gold TaMerLan a 33', city: 'г. Таллин, Эстония' },
+        { name: 'Агата', date: '2023', year: '2023', color: 'DSX 0.1 a (голубой)', father: 'Cordial Gold TaMerLan a 09', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'г. Калининград' },
+        { name: 'Алтай', date: '2023', year: '2023', color: 'DSX 1.0 е 09 (кремовый с белым)', father: 'Cordial Gold TaMerLan a 09', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'г. Гурьевск' },
+        { name: 'Азарт', date: '2023', year: '2023', color: 'DSX 1.0 а 09 (голубой с белым)', father: 'Cordial Gold TaMerLan a 09', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'п. Б. Исаково' },
+        { name: 'Аксия', date: '2023', year: '2023', color: 'DSX 0.1 g (голубо-кремовая черепаха)', father: 'Cordial Gold TaMerLan a 09', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'г. Калининград' },
+        { name: 'Baby', date: '2023', year: '2023', color: 'DSX 0.1 а 09 (голубой с белым)', father: 'Cordial Gold TaMerLan a 09', mother: 'Daryana Gold TaMerLan f 33', city: 'г. Петропавловск-Камчатский' },
+        { name: 'Bulat', date: '2023', year: '2023', color: 'DSX 1.0 09 (красный с белым)', father: 'Cordial Gold TaMerLan a 09', mother: 'Daryana Gold TaMerLan 33', city: 'г. Калининград' },
+        { name: 'Brend', date: '2023', year: '2023', color: 'DSX 1.0 a (голубой)', father: 'Cordial Gold TaMerLan a 09', mother: 'Daryana Gold TaMerLan f 33', city: 'г. Шауляй, Литва' },
+        { name: 'Chantal', date: '2023', year: '2023', color: 'DSX 0.1 а 09 (голубой с белым)', father: 'Cordial Gold TaMerLan a 09', mother: 'Juliana Gold TaMerLan a 33', city: 'г. Улан-Удэ' },
+        { name: 'Cedric', date: '2023', year: '2023', color: 'DSX 1.0 a (голубой)', father: 'Cordial Gold TaMerLan a 09', mother: 'Juliana Gold TaMerLan a 33', city: 'г. Москва' }
+      ],
+
+      shows: [
+        {
+          id: 's1',
+          group: '2024',
+          date: '8–9 июня 2024',
+          title: 'Международная выставка кошек «FAVORITE CAT’S» (WCF)',
+          city: 'г. Калининград',
+          judges: 'Судьи: Людмила Маркова, Наталия Белова, Анжела Лихачёва',
+          results: 'Есения — 1 место Best in Show редких пород, 3 место Best of Best, Nom BIS. Эталон — Best Opp.Sex, Nom BIS. Отмечена молодая Дайкири.'
+        },
+        {
+          id: 's2',
+          group: 'press',
+          date: 'Лето 2024',
+          title: 'Публикация в журнале «Друг» о породе донской сфинкс',
+          city: 'Всероссийское издание · ФК «РосКош»',
+          judges: 'Благодарность президенту ФК «РосКош» Марине Михайловне Литвиной',
+          results: 'Упоминание летнего выпуска журнала «Друг» с донским сфинксом Берегиней (питомник «Дон Мой Каприз», заводчик Марина Калинина) на обложке.'
+        },
+        {
+          id: 's3',
+          group: '2023',
+          date: '8 октября 2023',
+          title: 'Национальная выставка кошек AFC «Осенний блюз»',
+          city: 'г. Калининград',
+          judges: 'Экспертная комиссия AFC',
+          results: 'Gotika закрыла титул чемпиона породы (2 место среди взрослых). Cordial закрыл титул международного чемпиона и открыл Большого международного чемпиона (3 место среди взрослых).'
+        },
+        {
+          id: 's4',
+          group: '2023',
+          date: '3–4 июня 2023',
+          title: 'Международная выставка WCF (клуб «Фаворит»)',
+          city: 'г. Калининград',
+          judges: 'Эксперты: Татьяна Есина, Наталья Белова, В. Черняк',
+          results: 'Daryana и Juliana закрыли CAC; Daryana — Nom BIS, Best opposite sex. Cordial — 4 место Ring ADULT, 4 место Fan show, Nom BIS, 3 место BEST of BEST, открыл САСIB.'
+        },
+        {
+          id: 's5',
+          group: '2023',
+          date: '21 мая 2023',
+          title: 'Международная выставка кошек AFC (АНКЛК «ШОУ КОТ»)',
+          city: 'г. Калининград',
+          judges: 'Эксперты: О. А. Евмакова, А. В. Горюнова',
+          results: 'Cordial — Чемпион AFC, Лучший в породе и окрасе, 5 место в ринге взрослых, 4 место в Congress males. Daryana — два CAC, Лучшая II в породе и окрасе. Juliana — два CAC, Лучшая в окрасе.'
+        }
+      ],
+
+      videos: [
+        {
+          id: 'v1',
+          title: 'Первые игры малышей помёта «Е» — велюр и голые сфинксы',
+          duration: '01:24',
+          date: 'Ноябрь 2026',
+          source: 'VK Видео',
+          photo: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=900&q=85',
+          desc: 'Показываем, насколько малыши контактные и любознательные: как реагируют на голос и обожают сидеть на руках.'
+        },
+        {
+          id: 'v2',
+          title: 'Победа Есении и Эталона на выставке WCF FAVORITE CAT’S',
+          duration: '02:15',
+          date: 'Июнь 2024',
+          source: 'VK Видео',
+          photo: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=900&q=85',
+          desc: 'Фрагмент ринга редких пород и награждения Best in Show в Калининграде.'
+        },
+        {
+          id: 'v3',
+          title: 'Уход за кожей голого донского сфинкса дома',
+          duration: '03:10',
+          date: 'Памятка владельцам',
+          source: 'Rutube',
+          photo: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=85',
+          desc: 'Простые правила купания и ухода, чтобы кожа сфинкса оставалась бархатной и здоровой.'
+        }
+      ]
+    };
+
+    // =========================================================================
+    // УТИЛИТЫ
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getWhatsAppNumber() {
+      const digits = (state.settings.phone || '').replace(/\D/g, '');
+      if (digits.length === 11 && digits.startsWith('8')) {
+        return '7' + digits.slice(1);
+      }
+      return digits || '79097775026';
+    }
+
+    function showToast(msg) {
+      const dock = document.getElementById('toastDock');
+      const el = document.createElement('div');
+      el.className = 'bg-emeraldDeep text-cream px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2 pointer-events-auto view-transition border border-copper/40';
+      el.innerHTML = `<i class="ph ph-check-circle text-copperSoft text-lg"></i><span>${escapeHtml(msg)}</span>`;
+      dock.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function safeImg(src, alt, cls = 'w-full h-full object-cover', eager = false) {
+      const loadingAttr = eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+      return `<img src="${src}" alt="${escapeHtml(alt)}" ${loadingAttr} onerror="this.onerror=null;this.src='https://placehold.co/900x1100/EFEAE2/2F483E?text=Emerald+Roksi+DSX';" class="${cls}" />`;
+    }
+
+    function initCookieBanner() {
+      try {
+        if (!localStorage.getItem('emerald_roksi_cookie_ok')) {
+          const banner = document.getElementById('cookieBanner');
+          if (banner) banner.classList.remove('hidden');
+        }
+      } catch (e) {
+        const banner = document.getElementById('cookieBanner');
+        if (banner) banner.classList.remove('hidden');
+      }
+    }
+
+    function acceptCookies() {
+      try {
+        localStorage.setItem('emerald_roksi_cookie_ok', '1');
+      } catch (e) {}
+      const banner = document.getElementById('cookieBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function syncContactsAndBadges() {
+      const freeCount = state.kittens.filter(k => k.status === 'Свободен').length;
+      const onShowcase = state.kittens.filter(k => k.status !== 'Нашёл семью').length;
+
+      const c1 = document.getElementById('navKittenCount');
+      const c2 = document.getElementById('mobileKittenCount');
+      const c3 = document.getElementById('admKittenStat');
+      if (c1) c1.textContent = freeCount;
+      if (c2) c2.textContent = freeCount;
+      if (c3) c3.textContent = `${onShowcase} на витрине`;
+
+      const phoneClean = state.settings.phone.replace(/[^+\d]/g, '');
+      const hLink = document.getElementById('headerPhoneLink');
+      const hText = document.getElementById('headerPhoneText');
+      if (hLink) hLink.href = `tel:${phoneClean}`;
+      if (hText) hText.textContent = state.settings.phone;
+
+      const mLink = document.getElementById('mobilePhoneLink');
+      const mText = document.getElementById('mobilePhoneText');
+      if (mLink) mLink.href = `tel:${phoneClean}`;
+      if (mText) mText.textContent = state.settings.phone;
+
+      const fOwner = document.getElementById('footerOwner');
+      const fCity = document.getElementById('footerCity');
+      const fPhone = document.getElementById('footerPhone');
+      const fEmail = document.getElementById('footerEmail');
+      if (fOwner) fOwner.textContent = state.settings.breeder;
+      if (fCity) fCity.textContent = state.settings.city;
+      if (fPhone) fPhone.textContent = state.settings.phone;
+      if (fEmail) fEmail.textContent = state.settings.email;
+    }
+
+    function switchMode(mode) {
+      state.mode = mode;
+      const site = document.getElementById('siteShell');
+      const admin = document.getElementById('adminShell');
+      const bSite = document.getElementById('modeBtnSite');
+      const bAdm = document.getElementById('modeBtnAdmin');
+
+      if (mode === 'site') {
+        site.classList.remove('hidden');
+        admin.classList.add('hidden');
+        bSite.className = 'px-3.5 py-1 rounded-full font-semibold transition bg-cream text-ink shadow-sm';
+        bAdm.className = 'px-3.5 py-1 rounded-full font-semibold transition text-cream/85 hover:text-white flex items-center gap-1.5';
+        renderPage();
+      } else {
+        site.classList.add('hidden');
+        admin.classList.remove('hidden');
+        bAdm.className = 'px-3.5 py-1 rounded-full font-semibold transition bg-cream text-ink shadow-sm flex items-center gap-1.5';
+        bSite.className = 'px-3.5 py-1 rounded-full font-semibold transition text-cream/85 hover:text-white';
+        renderAdmin();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileNav() {
+      const drawer = document.getElementById('mobileNavDrawer');
+      const btn = document.getElementById('mobileNavBtn');
+      if (!drawer) return;
+      const isNowHidden = drawer.classList.toggle('hidden');
+      if (btn) btn.setAttribute('aria-expanded', String(!isNowHidden));
+      updateSmartHeader();
+    }
+
+    function closeMobileNav() {
+      const drawer = document.getElementById('mobileNavDrawer');
+      const btn = document.getElementById('mobileNavBtn');
+      if (drawer && !drawer.classList.contains('hidden')) {
+        drawer.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function navigate(page) {
+      state.page = page;
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        if (btn.dataset.nav === page) {
+          btn.className = 'nav-pill px-3 py-2 rounded-full transition bg-emeraldDeep text-cream border border-copper/40 shadow-sm flex items-center gap-1.5';
+        } else {
+          btn.className = 'nav-pill px-3 py-2 rounded-full transition text-muted hover:text-ink hover:bg-sand/70 flex items-center gap-1.5';
+        }
+      });
+      document.querySelectorAll('.mobile-nav-item').forEach(btn => {
+        const isFlex = btn.dataset.mobileNav === 'kittens' ? ' flex justify-between items-center' : '';
+        if (btn.dataset.mobileNav === page) {
+          btn.className = `mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold bg-emeraldDeep text-cream transition${isFlex}`;
+        } else {
+          btn.className = `mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold text-ink hover:bg-sand/80 transition${isFlex}`;
+        }
+      });
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderPage() {
+      syncContactsAndBadges();
+      const main = document.getElementById('siteMain');
+      switch (state.page) {
+        case 'home': main.innerHTML = renderHome(); break;
+        case 'kittens': main.innerHTML = renderKittens(); break;
+        case 'breeders': main.innerHTML = renderBreeders(); break;
+        case 'archive': main.innerHTML = renderArchive(); break;
+        case 'retired': main.innerHTML = renderRetired(); break;
+        case 'videos': main.innerHTML = renderVideos(); break;
+        case 'contacts': main.innerHTML = renderContacts(); break;
+      }
+      initMotion();
+      updateSmartHeader();
+    }
+
+    // =========================================================================
+    // ГЛАВНАЯ СТРАНИЦА
+    // =========================================================================
+    function getTimelineTabs() {
+      const years = [...new Set(state.shows.map(s => s.group).filter(g => g !== 'press'))].sort((a, b) => Number(a) - Number(b));
+      const tabs = years.map(y => ({ id: y, label: y }));
+      if (state.shows.some(s => s.group === 'press')) {
+        tabs.push({ id: 'press', label: 'Журнал «Друг»' });
+      }
+      return tabs;
+    }
+
+    function renderHome() {
+      const freeCount = state.kittens.filter(k => k.status === 'Свободен').length;
+      const showcaseKittens = state.kittens.filter(k => k.status !== 'Нашёл семью').slice(0, 3);
+      const activeCoat = COAT_TYPES.find(c => c.id === state.activeCoatId) || COAT_TYPES[0];
+      const timelineTabs = getTimelineTabs();
+      if (!timelineTabs.some(t => t.id === state.activeTimelineYear) && timelineTabs.length) {
+        state.activeTimelineYear = timelineTabs[0].id;
+      }
+      const timelineItems = state.shows.filter(s => s.group === state.activeTimelineYear);
+      const uniqueCities = [...new Set(state.archive.map(a => a.city).filter(c => c !== 'Удержан питомником'))];
+
+      return `
+        <div class="view-transition">
+          <!-- HERO -->
+          <section id="heroStage" class="relative min-h-[82svh] sm:min-h-[88vh] flex items-center pt-4 sm:pt-6 pb-16">
+            <div class="ambient-orb w-[440px] h-[440px] bg-copper/30 -top-28 -left-24" data-mouse-depth="0.02"></div>
+            <div class="ambient-orb w-[500px] h-[500px] bg-emeraldDeep/22 bottom-0 -right-24" data-mouse-depth="-0.025"></div>
+            <!-- Фоновая типографика от края до края: цельные буквы без пересечений на стыках -->
+            <div aria-hidden="true" data-mouse-depth="-0.015" data-scroll-parallax="0.08"
+              class="pointer-events-none select-none absolute inset-x-0 top-1/2 -translate-y-1/2 z-0 overflow-hidden flex items-center justify-center">
+              <span style="font-family: 'Manrope', system-ui, sans-serif; color: #F7F4EF; -webkit-text-stroke: 2.5px rgba(168, 100, 59, 0.34); paint-order: stroke fill; font-size: 20vw;"
+                class="block font-bold tracking-[0.04em] uppercase leading-none whitespace-nowrap">
+                EMERALD
+              </span>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 w-full relative z-10">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                <!-- Рамка из жидкого стекла (Liquid Glass) в стиле iOS -->
+                <div class="lg:col-span-7 space-y-6 rounded-[2rem] p-6 sm:p-8 lg:p-10 hero-liquid-glass">
+                  <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full liquid-glass font-mono-code text-[11px] uppercase tracking-wider text-emeraldDeep">
+                    <i class="ph ph-seal-check text-copper text-sm"></i>
+                    <span>${escapeHtml(state.settings.club)}</span>
+                  </div>
+
+                  <h1 class="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold text-ink leading-[1.06] tracking-tight">
+                    Живая скульптура
+                    <span class="block text-emeraldDeep mt-1">донских сфинксов</span>
+                  </h1>
+
+                  <p class="text-base sm:text-lg text-muted leading-relaxed max-w-xl">
+                    ${escapeHtml(state.settings.welcomeText)}
+                  </p>
+
+                  <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <button onclick="navigate('kittens')"
+                      class="px-6 py-3.5 rounded-2xl bg-emeraldDeep text-cream text-sm font-semibold hover:bg-emeraldHover border border-copper/40 transition shadow-lg inline-flex items-center gap-2">
+                      <span>Смотреть котят (${freeCount} свободны)</span>
+                      <i class="ph ph-arrow-right text-copperSoft"></i>
+                    </button>
+                    <button onclick="navigate('contacts')"
+                      class="px-6 py-3.5 rounded-2xl liquid-glass text-ink text-sm font-semibold hover:bg-white transition inline-flex items-center gap-2">
+                      <i class="ph ph-chat-circle-dots text-copper text-lg"></i>
+                      <span>Связаться</span>
+                    </button>
+                  </div>
+
+                  <div class="flex flex-wrap gap-2.5 pt-2">
+                    <div class="liquid-glass rounded-2xl px-4 py-2.5 flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-copper"></span>
+                      <span class="font-mono-code text-xs font-semibold text-ink">WCF / РосКош</span>
+                    </div>
+                    <div class="liquid-glass rounded-2xl px-4 py-2.5 flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-emeraldDeep"></span>
+                      <span class="font-mono-code text-xs font-semibold text-ink">4 типа покрова</span>
+                    </div>
+                    <div class="liquid-glass rounded-2xl px-4 py-2.5 flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-copper"></span>
+                      <span class="font-mono-code text-xs font-semibold text-ink">${state.archive.length}+ выпускников</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Арт-композиция справа -->
+                <div class="lg:col-span-5 relative h-[430px] sm:h-[520px] flex items-center justify-center lg:justify-end">
+                  <div data-mouse-depth="0.03" data-scroll-parallax="-0.06"
+                    class="relative w-[84%] sm:w-[360px] lg:w-[390px] h-[390px] sm:h-[490px] rounded-[2rem] overflow-hidden shadow-2xl border border-copper/35 bg-sand z-10">
+                    ${safeImg('https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=1000&q=85', 'Донской сфинкс Emerald Roksi', 'w-full h-full object-cover', true)}
+                    <div class="absolute inset-0 bg-gradient-to-t from-ink/55 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-5 left-5 right-5 text-cream flex items-end justify-between gap-2">
+                      <div class="pl-0 sm:pl-2">
+                        <div class="font-mono-code text-[10px] uppercase tracking-widest text-copperSoft">Калининградская обл.</div>
+                        <div class="text-xl font-bold leading-none mt-1">г. Гурьевск</div>
+                      </div>
+                      <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md border border-copper/40 font-mono-code text-xs shrink-0">DSX</span>
+                    </div>
+                  </div>
+
+                  <div data-mouse-depth="-0.045"
+                    class="hidden sm:block absolute left-0 lg:-left-14 -bottom-6 w-[132px] h-[162px] rounded-[1.5rem] overflow-hidden shadow-2xl border-4 border-cream bg-sand z-20 float-a">
+                    ${safeImg('https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=600&q=85', 'Портрет сфинкса')}
+                  </div>
+
+                  <div class="hidden sm:flex float-b liquid-glass-dark text-cream rounded-2xl px-4 py-3 items-center gap-3 absolute right-0 top-8 z-20">
+                    <i class="ph ph-trophy text-xl text-copperSoft"></i>
+                    <div class="text-xs leading-tight">
+                      <div class="font-bold text-white">Best in Show</div>
+                      <div class="text-cream/75">Редкие породы WCF</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ПОСЛОВНОЕ ПРОЯВЛЕНИЕ СЛОГАНА ПРИ СКРОЛЛЕ -->
+          <section class="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+            <div class="border-l-2 border-copper/60 pl-6 sm:pl-10">
+              <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper mb-4">Характер породы DSX</div>
+              <p id="scrollTagline" class="text-2xl sm:text-4xl lg:text-[2.65rem] font-semibold text-ink leading-[1.2] tracking-tight">
+                ${'Донской сфинкс — это тепло кожи, интеллект и преданность, которые чувствуешь с первого прикосновения.'.split(' ').map(w => `<span class="tagline-word">${w}</span>`).join('')}
+              </p>
+            </div>
+          </section>
+
+          <!-- ИНТЕРАКТИВНЫЕ 4 ТИПА ПОКРОВА -->
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 py-16 reveal">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+              <div>
+                <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper">Особенности породы DSX</div>
+                <h2 class="text-3xl sm:text-4xl font-bold text-ink mt-1">Четыре типа покрова</h2>
+              </div>
+              <p class="text-sm text-muted max-w-md">
+                Выберите тип кожи или шерсти, чтобы узнать тактильные особенности и рекомендации по уходу.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              <div id="coatButtonsList" class="lg:col-span-4 flex flex-col gap-2.5">
+                ${COAT_TYPES.map((coat, idx) => {
+                  const active = coat.id === state.activeCoatId;
+                  return `
+                    <button data-coat-btn="${coat.id}" onclick="selectCoat('${coat.id}')"
+                      class="p-4 sm:p-5 rounded-2xl border text-left transition-all duration-300 ${
+                        active
+                          ? 'bg-emeraldDeep text-cream border-copper/60 shadow-lg'
+                          : 'liquid-glass text-ink hover:border-copper/40'
+                      }">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-lg font-bold">${coat.name}</span>
+                        <span data-coat-badge class="font-mono-code text-xs px-2 py-0.5 rounded-full transition-colors duration-300 ${
+                          active ? 'bg-copper text-white' : 'bg-sand text-copper'
+                        }">0${idx + 1}</span>
+                      </div>
+                      <div data-coat-alias class="text-xs mt-1 transition-colors duration-300 ${active ? 'text-cream/80' : 'text-muted'}">${coat.alias}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div id="coatDetailPanel" class="smooth-swap lg:col-span-8 liquid-glass rounded-[2rem] overflow-hidden grid grid-cols-1 md:grid-cols-12">
+                <div class="md:col-span-5 h-60 md:h-full bg-sand relative overflow-hidden">
+                  ${safeImg(activeCoat.photo, activeCoat.name)}
+                  <span class="absolute top-4 left-4 liquid-glass px-3 py-1 rounded-full font-mono-code text-[11px] font-semibold text-emeraldDeep">
+                    ${activeCoat.code}
+                  </span>
+                </div>
+                <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
+                  <div>
+                    <div class="font-mono-code text-xs text-copper font-semibold">${activeCoat.alias}</div>
+                    <h3 class="text-3xl font-bold text-ink mt-1">${activeCoat.name}</h3>
+                    <p class="text-sm sm:text-base text-muted leading-relaxed mt-3">${activeCoat.desc}</p>
+                  </div>
+                  <div class="mt-6 p-4 rounded-2xl bg-sand/85 border-l-2 border-copper text-xs text-muted leading-relaxed">
+                    <strong class="text-ink block mb-1">Рекомендации по уходу:</strong>
+                    ${activeCoat.care}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- АКТУАЛЬНЫЕ КОТЯТА -->
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 py-16 reveal">
+            <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div>
+                <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper">Свободны для бронирования</div>
+                <h2 class="text-3xl sm:text-4xl font-bold text-ink mt-1">Котята для вас</h2>
+              </div>
+              <button onclick="navigate('kittens')" class="px-5 py-2.5 rounded-full liquid-glass text-xs font-semibold text-ink hover:border-copper/50 transition inline-flex items-center gap-2">
+                <span>Смотреть всех котят</span>
+                <i class="ph ph-arrow-right text-copper"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${showcaseKittens.map(k => renderKittenCard(k)).join('')}
+            </div>
+          </section>
+
+          <!-- ВЫСТАВКИ И ПРЕССА -->
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 py-16 reveal">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+              <div>
+                <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper">Признание и титулы</div>
+                <h2 class="text-3xl sm:text-4xl font-bold text-ink mt-1">Выставки и пресса</h2>
+              </div>
+              <div id="timelineTabsList" class="inline-flex flex-wrap rounded-full bg-sand p-1 self-start border border-copper/15">
+                ${timelineTabs.map(tab => `
+                  <button data-timeline-btn="${tab.id}" onclick="selectTimelineYear('${tab.id}')"
+                    class="px-4 py-2 rounded-full text-xs font-semibold transition-all duration-300 ${
+                      state.activeTimelineYear === tab.id ? 'bg-emeraldDeep text-cream shadow-sm' : 'text-muted hover:text-ink'
+                    }">
+                    ${tab.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div id="timelineItemsList" class="smooth-swap space-y-4">
+              ${timelineItems.map(s => `
+                <article class="liquid-glass rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div class="lg:w-1/4">
+                    <span class="inline-block px-3 py-1 rounded-full bg-copperSoft text-copper font-mono-code text-xs font-semibold">
+                      ${escapeHtml(s.date)}
+                    </span>
+                    <div class="text-xs text-muted mt-1.5">${escapeHtml(s.city)}</div>
+                  </div>
+                  <div class="lg:w-3/4 space-y-1.5">
+                    <h3 class="text-xl sm:text-2xl font-bold text-ink">${escapeHtml(s.title)}</h3>
+                    <p class="text-sm text-ink/85 leading-relaxed">${escapeHtml(s.results)}</p>
+                    <p class="text-xs text-muted">${escapeHtml(s.judges)}</p>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- ЧАСТЫЕ ВОПРОСЫ (FAQ) -->
+          <section class="max-w-4xl mx-auto px-4 sm:px-6 py-14 reveal">
+            <div class="text-center mb-8">
+              <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper">Ответы заводчика</div>
+              <h2 class="text-3xl sm:text-4xl font-bold text-ink mt-1">Частые вопросы</h2>
+            </div>
+
+            <div class="space-y-3">
+              ${FAQ_ITEMS.map((item, idx) => `
+                <div class="faq-item liquid-glass rounded-2xl overflow-hidden ${state.openFaq === idx ? 'is-open' : ''}">
+                  <button onclick="toggleFaq(${idx})" class="w-full p-5 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-ink hover:bg-white/40 transition">
+                    <span>${item.q}</span>
+                    <i class="ph ph-plus faq-icon text-copper text-lg shrink-0"></i>
+                  </button>
+                  <div class="faq-answer">
+                    <div class="faq-answer-inner">
+                      <div class="px-5 pb-5 pt-2 text-sm text-muted leading-relaxed border-t border-ink/5">
+                        ${item.a}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- НАШИ ВЫПУСКНИКИ — ПОЛНОШИРИННАЯ ТОЧЕЧНАЯ КАРТА МИРА ОТ КРАЯ ДО КРАЯ -->
+          ${renderGraduatesMapSection(uniqueCities)}
+        </div>
+      `;
+    }
+
+    // Точные координаты городов выпускников (широта, долгота + мягкий сдвиг для близких точек)
+    const MAP_CITIES = [
+      {
+        id: 'kaliningrad',
+        label: 'Калининград и область',
+        short: 'Калининград',
+        lat: 54.71, lon: 20.45,
+        dx: 0, dy: 0,
+        permanentLabel: true,
+        labelOffset: { dx: -10, dy: 16, anchor: 'end' },
+        match: ['Калининград', 'Гурьевск', 'Светлый', 'Светлогорск', 'Взморье', 'Исаково', 'Ясное'],
+        note: 'Родной регион питомника (г. Гурьевск)'
+      },
+      {
+        id: 'tallinn',
+        label: 'Таллин (Эстония)',
+        short: 'Таллин',
+        lat: 59.44, lon: 24.75,
+        dx: 0, dy: -2,
+        permanentLabel: false,
+        match: ['Таллин'],
+        note: 'Европа · Эстония'
+      },
+      {
+        id: 'siauliai',
+        label: 'Шауляй (Литва)',
+        short: 'Шауляй',
+        lat: 55.93, lon: 23.31,
+        dx: 2, dy: 0,
+        permanentLabel: false,
+        match: ['Шауляй'],
+        note: 'Европа · Литва'
+      },
+      {
+        id: 'moscow',
+        label: 'Москва',
+        short: 'Москва',
+        lat: 55.75, lon: 37.62,
+        dx: 0, dy: 0,
+        permanentLabel: false,
+        match: ['Москва'],
+        note: 'Центральная Россия'
+      },
+      {
+        id: 'krasnodar',
+        label: 'Краснодарский край',
+        short: 'Краснодар',
+        lat: 45.03, lon: 38.97,
+        dx: 0, dy: 0,
+        permanentLabel: false,
+        match: ['Краснодар'],
+        note: 'Юг России'
+      },
+      {
+        id: 'sochi',
+        label: 'Сочи',
+        short: 'Сочи',
+        lat: 43.58, lon: 39.72,
+        dx: 2, dy: 3,
+        permanentLabel: false,
+        match: ['Сочи'],
+        note: 'Черноморское побережье'
+      },
+      {
+        id: 'ulanude',
+        label: 'Улан-Удэ',
+        short: 'Улан-Удэ',
+        lat: 51.83, lon: 107.58,
+        dx: 0, dy: 0,
+        permanentLabel: false,
+        match: ['Улан-Удэ'],
+        note: 'Республика Бурятия'
+      },
+      {
+        id: 'kamchatka',
+        label: 'Петропавловск-Камчатский',
+        short: 'Камчатка',
+        lat: 53.04, lon: 158.65,
+        dx: 0, dy: 0,
+        permanentLabel: true,
+        labelOffset: { dx: 10, dy: -10, anchor: 'start' },
+        match: ['Петропавловск'],
+        note: 'Дальний Восток'
+      }
+    ];
+
+    // Резервные полигоны всех материков (lon, lat) на случай отсутствия сети
+    const WORLD_POLYGONS = [
+      // Северная Америка
+      [[-168,66],[-162,70],[-140,70],[-125,70],[-110,68],[-95,68],[-82,63],[-78,54],[-64,59],[-55,52],[-60,46],[-70,42],[-76,35],[-81,25],[-83,30],[-90,29],[-97,26],[-97,19],[-88,16],[-83,10],[-78,8],[-84,11],[-92,15],[-105,20],[-112,28],[-117,32],[-124,40],[-125,49],[-136,58],[-152,60],[-164,55],[-166,61]],
+      // Гренландия
+      [[-52,60],[-42,60],[-34,68],[-20,74],[-18,81],[-38,83],[-58,81],[-70,76],[-56,68]],
+      // Южная Америка
+      [[-78,9],[-72,12],[-62,10],[-50,2],[-35,-6],[-38,-15],[-42,-23],[-52,-33],[-62,-40],[-68,-54],[-74,-52],[-73,-40],[-71,-30],[-71,-18],[-81,-5],[-79,2]],
+      // Великобритания и Ирландия
+      [[-6,50],[2,51],[0,58],[-6,58],[-8,54]],
+      // Исландия
+      [[-24,64],[-14,64],[-14,66],[-24,66]],
+      // Скандинавия
+      [[5,60],[10,58],[16,56],[20,60],[28,65],[31,70],[20,70],[12,65]],
+      // Евразия
+      [[-9,37],[-9,43],[-2,43],[-4,48],[4,52],[9,54],[14,54],[22,55],[28,60],[36,66],[44,68],[60,70],[74,73],[95,75],[115,74],[138,72],[162,69],[178,66],[170,60],[162,56],[158,51],[154,56],[142,54],[136,44],[129,35],[126,38],[120,39],[122,31],[118,24],[108,20],[109,12],[104,10],[100,13],[103,2],[98,8],[94,18],[88,22],[80,14],[77,8],[72,20],[66,25],[56,26],[59,22],[52,16],[44,13],[38,22],[35,31],[36,36],[27,37],[23,37],[19,41],[14,45],[12,41],[8,44],[3,42],[-5,36]],
+      // Африка
+      [[-17,15],[-12,28],[-6,36],[10,37],[12,33],[25,32],[33,31],[43,12],[51,12],[44,2],[40,-10],[35,-24],[28,-33],[18,-34],[14,-22],[12,-6],[9,4],[0,5],[-8,5],[-15,11]],
+      // Мадагаскар
+      [[44,-25],[47,-25],[50,-14],[47,-13],[44,-19]],
+      // Япония
+      [[130,32],[136,34],[141,38],[145,44],[141,44],[137,37],[131,34]],
+      // Индонезия
+      [[95,5],[105,-6],[115,-8],[114,-7],[104,-2],[98,3]],
+      [[109,1],[118,5],[118,-3],[110,-3]],
+      // Австралия
+      [[114,-22],[122,-18],[131,-12],[136,-12],[142,-11],[146,-18],[153,-28],[150,-37],[140,-38],[132,-32],[122,-34],[115,-34],[113,-26]],
+      // Новая Зеландия
+      [[167,-46],[172,-43],[178,-37],[174,-35],[170,-42]]
+    ];
+
+    function projectCity(city, width, height) {
+      const lonSpan = 360;
+      const latSpan = 144;
+      const scale = Math.min(width / lonSpan, height / latSpan);
+      const offsetX = (width - lonSpan * scale) / 2;
+      const offsetY = (height - latSpan * scale) / 2;
+      return {
+        x: (city.lon + 180) * scale + offsetX + (city.dx || 0),
+        y: (84 - city.lat) * scale + offsetY + (city.dy || 0)
+      };
+    }
+
+    // Основные контуры загружаются из world-atlas
+    let HIGH_RES_WORLD_POLYGONS = null;
+    let worldAtlasLoading = false;
+    let worldMapDims = { width: 1440, height: 576 };
+
+    function loadHighResWorldAtlas() {
+      if (HIGH_RES_WORLD_POLYGONS || worldAtlasLoading || typeof topojson === 'undefined') return;
+      worldAtlasLoading = true;
+      fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+        .then(r => r.json())
+        .then(topology => {
+          const geo = topojson.feature(topology, topology.objects.countries);
+          const polys = [];
+          geo.features.forEach(f => {
+            const geom = f.geometry;
+            if (!geom) return;
+            if (geom.type === 'Polygon') {
+              if (geom.coordinates[0]) polys.push(geom.coordinates[0]);
+            } else if (geom.type === 'MultiPolygon') {
+              geom.coordinates.forEach(mp => {
+                if (mp[0]) polys.push(mp[0]);
+              });
+            }
+          });
+          // Исключаем Антарктиду (южнее -60°)
+          HIGH_RES_WORLD_POLYGONS = polys.filter(ring =>
+            ring.some(pt => pt[1] > -60)
+          );
+          drawDenseWorldMap();
+        })
+        .catch(() => {
+          worldAtlasLoading = false;
+        });
+    }
+
+    function drawDenseWorldMap() {
+      const canvas = document.getElementById('worldMapCanvas');
+      const svg = document.getElementById('worldMapOverlay');
+      if (!canvas || !svg) return;
+
+      if (!HIGH_RES_WORLD_POLYGONS) loadHighResWorldAtlas();
+      const activePolygons = HIGH_RES_WORLD_POLYGONS || WORLD_POLYGONS;
+
+      const stage = canvas.parentElement;
+      const width = stage.clientWidth || window.innerWidth || 1440;
+      const height = Math.max(240, Math.round(width / 2.5));
+      worldMapDims = { width, height };
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const lonSpan = 360;
+      const latSpan = 144;
+      const scale = Math.min(width / lonSpan, height / latSpan);
+      const offsetX = (width - lonSpan * scale) / 2;
+      const offsetY = (height - latSpan * scale) / 2;
+
+      // 1. Рисуем маску материков на скрытом canvas (без полос от линии смены дат)
+      const maskCanvas = document.createElement('canvas');
+      maskCanvas.width = width;
+      maskCanvas.height = height;
+      const mctx = maskCanvas.getContext('2d', { willReadFrequently: true });
+      mctx.fillStyle = '#000000';
+
+      for (let p = 0; p < activePolygons.length; p++) {
+        const ring = activePolygons[p];
+        if (!ring || ring.length < 3) continue;
+
+        mctx.beginPath();
+        for (let i = 0; i < ring.length; i++) {
+          const lon = ring[i][0];
+          const lat = ring[i][1];
+          const x = (lon + 180) * scale + offsetX;
+          const y = (84 - lat) * scale + offsetY;
+
+          if (i === 0) {
+            mctx.moveTo(x, y);
+          } else {
+            const prevLon = ring[i - 1][0];
+            if (Math.abs(lon - prevLon) > 180) {
+              mctx.moveTo(x, y);
+            } else {
+              mctx.lineTo(x, y);
+            }
+          }
+        }
+        mctx.closePath();
+        mctx.fill();
+      }
+
+      const maskData = mctx.getImageData(0, 0, width, height).data;
+
+      // 2. Сэмплируем маску плотной мелкой сеткой точек
+      const step = width < 640 ? 3.8 : 4.8;
+      const radius = width < 640 ? 1.05 : 1.3;
+      ctx.fillStyle = 'rgba(47, 72, 62, 0.30)';
+
+      for (let py = step / 2; py < height; py += step) {
+        const iy = Math.floor(py);
+        for (let px = step / 2; px < width; px += step) {
+          const ix = Math.floor(px);
+          const alpha = maskData[(iy * width + ix) * 4 + 3];
+          if (alpha > 128) {
+            ctx.beginPath();
+            ctx.arc(px, py, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      renderWorldMapOverlay();
+    }
+
+    // Лёгкое обновление только SVG-слоя (дуга, маркеры и подсказка) без перерисовки тысяч точек на canvas
+    function renderWorldMapOverlay() {
+      const svg = document.getElementById('worldMapOverlay');
+      if (!svg) return;
+      const { width, height } = worldMapDims;
+
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.style.width = width + 'px';
+      svg.style.height = height + 'px';
+
+      const origin = MAP_CITIES[0];
+      const activeCity = MAP_CITIES.find(c => c.id === state.activeMapCity) || origin;
+      const pOrigin = projectCity(origin, width, height);
+      const pActive = projectCity(activeCity, width, height);
+
+      let arcMarkup = '';
+      if (activeCity.id !== 'kaliningrad') {
+        const mx = (pOrigin.x + pActive.x) / 2;
+        const dist = Math.hypot(pActive.x - pOrigin.x, pActive.y - pOrigin.y);
+        const my = Math.min(pOrigin.y, pActive.y) - Math.min(100, dist * 0.28);
+        arcMarkup = `
+          <path d="M ${pOrigin.x.toFixed(1)} ${pOrigin.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${pActive.x.toFixed(1)} ${pActive.y.toFixed(1)}"
+            fill="none" stroke="#A8643B" stroke-width="2" stroke-linecap="round" class="map-arc" opacity="0.9" />
+        `;
+      }
+
+      const markersMarkup = MAP_CITIES.map(c => {
+        const pt = projectCity(c, width, height);
+        const isActive = c.id === activeCity.id;
+
+        return `
+          <g class="cursor-pointer"
+            onclick="selectMapCity('${c.id}')"
+            onmouseenter="hoverMapCity('${c.id}')"
+            onmouseleave="hoverMapCity(null)">
+            <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="12" fill="transparent" />
+            ${isActive ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="10.5" fill="#A8643B" fill-opacity="0.22" />` : ''}
+            <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${isActive ? 5.8 : 3.6}"
+              fill="#A8643B" stroke="#F7F4EF" stroke-width="${isActive ? 2.2 : 1.4}" />
+          </g>
+        `;
+      }).join('');
+
+      svg.innerHTML = arcMarkup + markersMarkup;
+
+      // Позиционирование плавающей стеклянной подсказки — показывается ТОЛЬКО при наведении
+      const tooltip = document.getElementById('worldMapTooltip');
+      if (tooltip) {
+        const hoveredCity = state.hoveredMapCity ? MAP_CITIES.find(c => c.id === state.hoveredMapCity) : null;
+        if (!hoveredCity) {
+          tooltip.style.opacity = '0';
+          tooltip.style.pointerEvents = 'none';
+        } else {
+          const pHover = projectCity(hoveredCity, width, height);
+          const count = state.archive.filter(a => hoveredCity.match.some(m => a.city.toLowerCase().includes(m.toLowerCase()))).length;
+          const word = count === 1 ? 'выпускник' : (count >= 2 && count <= 4 ? 'выпускника' : 'выпускников');
+          tooltip.innerHTML = `
+            <div class="font-semibold text-ink text-xs leading-tight">${hoveredCity.label}</div>
+            <div class="font-mono-code text-[10px] text-copper mt-0.5">${count} ${word}</div>
+          `;
+          const leftPct = Math.min(86, Math.max(14, (pHover.x / width) * 100));
+          const topPx = Math.max(12, pHover.y - 54);
+          tooltip.style.left = `${leftPct.toFixed(1)}%`;
+          tooltip.style.top = `${topPx.toFixed(0)}px`;
+          tooltip.style.opacity = '1';
+        }
+      }
+    }
+
+    function renderMapCityChipsMarkup(activeId) {
+      return MAP_CITIES.map(r => {
+        const isActive = r.id === activeId;
+        const count = state.archive.filter(a => r.match.some(m => a.city.toLowerCase().includes(m.toLowerCase()))).length;
+        return `
+          <button onclick="selectMapCity('${r.id}')"
+            onmouseenter="hoverMapCity('${r.id}')"
+            onmouseleave="hoverMapCity(null)"
+            class="px-3.5 py-2 rounded-full text-xs font-semibold transition inline-flex items-center gap-1.5 border ${
+              isActive
+                ? 'bg-emeraldDeep text-cream border-copper/60 shadow-sm'
+                : 'bg-surface text-ink border-ink/10 hover:border-copper/40'
+            }">
+            <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-copperSoft' : 'bg-copper'}"></span>
+            <span>${r.short}</span>
+            <span class="font-mono-code text-[10px] opacity-75">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderMapCitySummaryMarkup(region) {
+      const matchedKittens = state.archive.filter(a =>
+        region.match.some(m => a.city.toLowerCase().includes(m.toLowerCase()))
+      );
+      const gradWord = matchedKittens.length === 1 ? 'выпускник' : (matchedKittens.length >= 2 && matchedKittens.length <= 4 ? 'выпускника' : 'выпускников');
+      return `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-copperSoft text-copper font-mono-code text-xs font-semibold">
+            <i class="ph ph-map-pin"></i>
+            <span>${region.label}</span>
+          </span>
+          <span class="text-xs text-muted">${region.note}</span>
+        </div>
+        <div class="text-sm text-ink mt-2">
+          <strong>${matchedKittens.length} ${gradWord}:</strong>
+          <span class="text-muted">${matchedKittens.map(k => escapeHtml(k.name)).join(', ') || 'выпускники питомника'}</span>
+        </div>
+      `;
+    }
+
+    function renderGraduatesMapSection(uniqueCities) {
+      const region = MAP_CITIES.find(r => r.id === state.activeMapCity) || MAP_CITIES[0];
+
+      return `
+        <section id="graduatesMapSection" class="w-full pt-12 pb-6 reveal">
+          <!-- Заголовок и цифры в центрированном контейнере -->
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div>
+                <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper">География питомника</div>
+                <h2 class="text-3xl sm:text-4xl font-bold text-ink mt-1">Наши выпускники на карте</h2>
+                <p class="text-sm text-muted mt-2 max-w-xl">
+                  От Калининграда и Прибалтики до Камчатки. Наведите на медную точку на карте или выберите город ниже, чтобы увидеть выпускников в этом регионе.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-8 shrink-0">
+                <div>
+                  <div class="text-3xl sm:text-4xl font-bold text-ink">${state.archive.length}+</div>
+                  <div class="font-mono-code text-[11px] uppercase tracking-wider text-copper">Выпускников</div>
+                </div>
+                <div>
+                  <div class="text-3xl sm:text-4xl font-bold text-emeraldDeep">${uniqueCities.length}</div>
+                  <div class="font-mono-code text-[11px] uppercase tracking-wider text-muted">Городов</div>
+                </div>
+                <div>
+                  <div class="text-3xl sm:text-4xl font-bold text-copper">3</div>
+                  <div class="font-mono-code text-[11px] uppercase tracking-wider text-muted">Страны</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ПОЛНОШИРИННАЯ КАРТА МИРА БЕЗ РАМОК (EDGE-TO-EDGE) -->
+          <div class="relative w-full overflow-hidden">
+            <canvas id="worldMapCanvas" class="block w-full"></canvas>
+            <svg id="worldMapOverlay" class="absolute inset-0 w-full h-full pointer-events-auto" role="img" aria-label="Точечная карта мира выпускников питомника Emerald Roksi"></svg>
+            <div id="worldMapTooltip"
+              style="opacity: 0;"
+              class="hidden sm:block absolute -translate-x-1/2 pointer-events-none liquid-glass bg-cream/65 backdrop-blur-xl rounded-2xl px-3.5 py-2 border border-copper/30 shadow-xl transition-all duration-200 z-10">
+            </div>
+          </div>
+
+          <!-- Чипы городов и сводка под картой -->
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 mt-6">
+            <div id="mapCityChips" class="flex flex-wrap gap-2 mb-5">
+              ${renderMapCityChipsMarkup(region.id)}
+            </div>
+
+            <div class="pt-4 border-t border-ink/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div id="mapCitySummary" class="min-w-0">
+                ${renderMapCitySummaryMarkup(region)}
+              </div>
+
+              <button onclick="navigate('archive')" class="px-5 py-2.5 rounded-xl bg-emeraldDeep text-cream text-xs font-semibold hover:bg-emeraldHover border border-copper/40 transition shrink-0 inline-flex items-center justify-center gap-2">
+                <span>Открыть весь архив</span>
+                <i class="ph ph-arrow-right text-copperSoft"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function selectMapCity(cityId) {
+      if (state.activeMapCity === cityId) return;
+      state.activeMapCity = cityId;
+      const region = MAP_CITIES.find(r => r.id === cityId) || MAP_CITIES[0];
+      const chipsEl = document.getElementById('mapCityChips');
+      const summaryEl = document.getElementById('mapCitySummary');
+      if (chipsEl) chipsEl.innerHTML = renderMapCityChipsMarkup(region.id);
+      if (summaryEl) summaryEl.innerHTML = renderMapCitySummaryMarkup(region);
+      renderWorldMapOverlay();
+    }
+
+    function hoverMapCity(cityId) {
+      if (state.hoveredMapCity === cityId) return;
+      state.hoveredMapCity = cityId;
+      renderWorldMapOverlay();
+    }
+
+    function selectTimelineYear(yr) {
+      if (state.activeTimelineYear === yr) return;
+      state.activeTimelineYear = yr;
+
+      document.querySelectorAll('[data-timeline-btn]').forEach(btn => {
+        const active = btn.dataset.timelineBtn === yr;
+        btn.className = `px-4 py-2 rounded-full text-xs font-semibold transition-all duration-300 ${
+          active ? 'bg-emeraldDeep text-cream shadow-sm' : 'text-muted hover:text-ink'
+        }`;
+      });
+
+      const listEl = document.getElementById('timelineItemsList');
+      if (!listEl) {
+        renderPage();
+        return;
+      }
+      listEl.classList.add('is-swapping');
+      setTimeout(() => {
+        const timelineItems = state.shows.filter(s => s.group === yr);
+        listEl.innerHTML = timelineItems.map(s => `
+          <article class="liquid-glass rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="lg:w-1/4">
+              <span class="inline-block px-3 py-1 rounded-full bg-copperSoft text-copper font-mono-code text-xs font-semibold">
+                ${escapeHtml(s.date)}
+              </span>
+              <div class="text-xs text-muted mt-1.5">${escapeHtml(s.city)}</div>
+            </div>
+            <div class="lg:w-3/4 space-y-1.5">
+              <h3 class="text-xl sm:text-2xl font-bold text-ink">${escapeHtml(s.title)}</h3>
+              <p class="text-sm text-ink/85 leading-relaxed">${escapeHtml(s.results)}</p>
+              <p class="text-xs text-muted">${escapeHtml(s.judges)}</p>
+            </div>
+          </article>
+        `).join('');
+        listEl.classList.remove('is-swapping');
+      }, 180);
+    }
+
+    function selectCoat(id) {
+      if (state.activeCoatId === id) return;
+      state.activeCoatId = id;
+
+      document.querySelectorAll('[data-coat-btn]').forEach((btn, idx) => {
+        const active = btn.dataset.coatBtn === id;
+        btn.className = `p-4 sm:p-5 rounded-2xl border text-left transition-all duration-300 ${
+          active
+            ? 'bg-emeraldDeep text-cream border-copper/60 shadow-lg'
+            : 'liquid-glass text-ink hover:border-copper/40'
+        }`;
+        const badge = btn.querySelector('[data-coat-badge]');
+        if (badge) {
+          badge.className = `font-mono-code text-xs px-2 py-0.5 rounded-full transition-colors duration-300 ${
+            active ? 'bg-copper text-white' : 'bg-sand text-copper'
+          }`;
+          badge.textContent = `0${idx + 1}`;
+        }
+        const alias = btn.querySelector('[data-coat-alias]');
+        if (alias) {
+          alias.className = `text-xs mt-1 transition-colors duration-300 ${active ? 'text-cream/80' : 'text-muted'}`;
+        }
+      });
+
+      const panel = document.getElementById('coatDetailPanel');
+      if (!panel) {
+        renderPage();
+        return;
+      }
+      const activeCoat = COAT_TYPES.find(c => c.id === id) || COAT_TYPES[0];
+      panel.classList.add('is-swapping');
+      setTimeout(() => {
+        panel.innerHTML = `
+          <div class="md:col-span-5 h-60 md:h-full bg-sand relative overflow-hidden">
+            ${safeImg(activeCoat.photo, activeCoat.name)}
+            <span class="absolute top-4 left-4 liquid-glass px-3 py-1 rounded-full font-mono-code text-[11px] font-semibold text-emeraldDeep">
+              ${activeCoat.code}
+            </span>
+          </div>
+          <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="font-mono-code text-xs text-copper font-semibold">${activeCoat.alias}</div>
+              <h3 class="text-3xl font-bold text-ink mt-1">${activeCoat.name}</h3>
+              <p class="text-sm sm:text-base text-muted leading-relaxed mt-3">${activeCoat.desc}</p>
+            </div>
+            <div class="mt-6 p-4 rounded-2xl bg-sand/85 border-l-2 border-copper text-xs text-muted leading-relaxed">
+              <strong class="text-ink block mb-1">Рекомендации по уходу:</strong>
+              ${activeCoat.care}
+            </div>
+          </div>
+        `;
+        panel.classList.remove('is-swapping');
+      }, 180);
+    }
+
+    function toggleFaq(idx) {
+      const items = document.querySelectorAll('.faq-item');
+      const isAlreadyOpen = state.openFaq === idx;
+      state.openFaq = isAlreadyOpen ? -1 : idx;
+
+      items.forEach((el, i) => {
+        if (i === state.openFaq) {
+          el.classList.add('is-open');
+        } else {
+          el.classList.remove('is-open');
+        }
+      });
+    }
+
+    function renderKittenCard(k) {
+      const badgeClass = k.status === 'Свободен'
+        ? 'bg-emeraldDeep text-cream border border-copper/40'
+        : 'bg-copper text-white';
+      const waText = encodeURIComponent(`Здравствуйте! Подскажите, пожалуйста, свободен ли котёнок ${k.name} (${k.dsx})?`);
+
+      return `
+        <article class="tilt-card bg-surface rounded-[1.75rem] border border-ink/10 overflow-hidden flex flex-col justify-between">
+          <div class="tilt-glare"></div>
+          <div>
+            <div class="relative h-64 bg-sand overflow-hidden">
+              ${safeImg(k.photo, k.name)}
+              <span class="absolute top-4 right-4 z-10 px-3.5 py-1 rounded-full text-xs font-semibold shadow-md ${badgeClass}">
+                ${escapeHtml(k.status)}
+              </span>
+              <span class="absolute bottom-3 left-3 z-10 liquid-glass px-3 py-1 rounded-full text-xs font-semibold text-ink">
+                ${escapeHtml(k.coat)} · Д.р. ${escapeHtml(k.birthDate)}
+              </span>
+            </div>
+            <div class="p-6">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-muted">${escapeHtml(k.gender)}</span>
+                <span class="font-mono-code font-semibold text-emeraldDeep">${escapeHtml(k.dsx)}</span>
+              </div>
+              <h3 class="text-2xl font-bold text-ink mt-1">${escapeHtml(k.name)}</h3>
+              <div class="text-xs font-semibold text-copper mt-0.5">${escapeHtml(k.colorPlain)}</div>
+              <p class="text-sm text-muted mt-3 leading-relaxed">${escapeHtml(k.note)}</p>
+            </div>
+          </div>
+
+          <div class="px-6 pb-6 pt-2 flex flex-col gap-2">
+            <a href="https://wa.me/${getWhatsAppNumber()}?text=${waText}" target="_blank" rel="noopener noreferrer"
+              class="w-full py-3 px-4 rounded-xl bg-emeraldDeep text-cream text-xs font-semibold hover:bg-emeraldHover border border-copper/35 transition text-center inline-flex items-center justify-center gap-2">
+              <i class="ph ph-whatsapp-logo text-copperSoft text-base"></i>
+              <span>Написать в WhatsApp</span>
+            </a>
+            <button onclick="openKittenModal('${k.id}')"
+              class="w-full py-2.5 px-4 rounded-xl bg-sand text-ink text-xs font-semibold hover:bg-copperSoft hover:text-copper transition">
+              Узнать о котёнке
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // ОСТАЛЬНЫЕ РАЗДЕЛЫ САЙТА
+    // =========================================================================
+    function renderKittens() {
+      const activeList = state.kittens.filter(k => k.status !== 'Нашёл семью');
+      const filtered = activeList.filter(k => state.kittenFilter === 'all' || k.status === state.kittenFilter);
+
+      return `
+        <div class="view-transition max-w-7xl mx-auto px-4 sm:px-6 py-12">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper">Актуальные предложения</div>
+              <h1 class="text-4xl sm:text-5xl font-bold text-ink mt-1">Котята для вас</h1>
+            </div>
+            <div class="inline-flex rounded-full bg-sand p-1 self-start border border-copper/15">
+              ${[
+                { val: 'all', label: 'Все' },
+                { val: 'Свободен', label: 'Свободны' },
+                { val: 'Резерв', label: 'Резерв' }
+              ].map(f => `
+                <button onclick="setKittenFilter('${f.val}')"
+                  class="px-5 py-2 rounded-full text-xs font-semibold transition ${
+                    state.kittenFilter === f.val ? 'bg-emeraldDeep text-cream shadow-sm' : 'text-muted hover:text-ink'
+                  }">
+                  ${f.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="liquid-glass rounded-3xl p-12 text-center">
+              <div class="text-2xl font-bold text-ink">По выбранному фильтру котят нет</div>
+              <p class="text-sm text-muted mt-2">Выберите другой статус или задайте вопрос о ближайших планах питомника.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${filtered.map(k => renderKittenCard(k)).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function setKittenFilter(val) {
+      state.kittenFilter = val;
+      renderPage();
+    }
+
+    function renderBreeders() {
+      return `
+        <div class="view-transition max-w-7xl mx-auto px-4 sm:px-6 py-12">
+          <div class="max-w-3xl mb-10">
+            <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper">Племенная программа WCF</div>
+            <h1 class="text-4xl sm:text-5xl font-bold text-ink mt-1">Производители</h1>
+            <p class="text-base text-muted mt-3">
+              Действующие производители питомника Emerald Roksi — носители сильных российских линий породы донской сфинкс.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${state.breeders.map(b => `
+              <article class="tilt-card bg-surface rounded-[1.75rem] border border-ink/10 overflow-hidden flex flex-col">
+                <div class="tilt-glare"></div>
+                <div class="h-60 bg-sand relative overflow-hidden">
+                  ${safeImg(b.photo, b.name)}
+                  <span class="absolute bottom-3 left-3 liquid-glass px-3 py-1 rounded-full text-[11px] font-semibold text-ink">
+                    ${b.role}
+                  </span>
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div class="font-mono-code text-xs text-copper font-semibold">${b.dsx}</div>
+                    <h2 class="text-2xl font-bold text-ink mt-1">${b.name}</h2>
+                    ${b.birth !== '—' ? `<div class="text-xs text-muted mt-1">Д.р. ${b.birth}</div>` : ''}
+                  </div>
+                  <div class="mt-4 pt-4 border-t border-ink/10 text-xs space-y-1.5">
+                    <div><span class="text-muted">Линия:</span> <span class="font-medium text-ink">${b.parents}</span></div>
+                    <div><span class="text-muted">Титулы:</span> <span class="font-medium text-emeraldDeep">${b.titles}</span></div>
+                  </div>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRetired() {
+      return `
+        <div class="view-transition max-w-7xl mx-auto px-4 sm:px-6 py-12">
+          <div class="max-w-3xl mb-10">
+            <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper">Золотой фонд питомника</div>
+            <h1 class="text-4xl sm:text-5xl font-bold text-ink mt-1">Завершившие работу</h1>
+            <p class="text-base text-muted mt-3">
+              Производители, которые внесли огромный вклад в развитие питомника Emerald Roksi и теперь отдыхают в любящих семьях.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            ${state.retired.map(r => `
+              <article class="tilt-card bg-surface rounded-[1.75rem] border border-ink/10 overflow-hidden">
+                <div class="tilt-glare"></div>
+                <div class="h-60 bg-sand relative overflow-hidden">
+                  ${safeImg(r.photo, r.name)}
+                  <span class="absolute bottom-3 left-3 liquid-glass px-3 py-1 rounded-full text-[11px] font-semibold text-copper">
+                    Заслуженный отдых
+                  </span>
+                </div>
+                <div class="p-6">
+                  <div class="font-mono-code text-xs text-emeraldDeep font-semibold">${r.dsx}</div>
+                  <h2 class="text-2xl font-bold text-ink mt-1">${r.name}</h2>
+                  <p class="text-sm text-muted mt-2.5 leading-relaxed">${r.achievements}</p>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArchiveCardsMarkup() {
+      const q = state.archiveSearch.trim().toLowerCase();
+      const filtered = state.archive.filter(item => {
+        const matchYear = state.archiveYear === 'all' || item.year === state.archiveYear;
+        const matchQuery = !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.color.toLowerCase().includes(q) ||
+          item.city.toLowerCase().includes(q) ||
+          item.father.toLowerCase().includes(q) ||
+          item.mother.toLowerCase().includes(q);
+        return matchYear && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        return `
+          <div class="col-span-full liquid-glass rounded-3xl p-10 text-center">
+            <div class="text-xl font-bold text-ink">Ничего не найдено</div>
+            <p class="text-sm text-muted mt-1.5">Попробуйте изменить поисковый запрос или выбрать другой год.</p>
+          </div>
+        `;
+      }
+
+      return filtered.map(item => `
+        <div class="bg-surface rounded-2xl p-5 border border-ink/10 hover:border-copper/40 transition flex flex-col justify-between shadow-sm min-w-0">
+          <div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-mono-code font-semibold text-emeraldDeep">${escapeHtml(item.date)}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-copperSoft text-copper font-medium inline-flex items-center gap-1 max-w-[60%]">
+                <i class="ph ph-map-pin shrink-0"></i>
+                <span class="truncate">${escapeHtml(item.city)}</span>
+              </span>
+            </div>
+            <h3 class="text-xl font-bold text-ink mt-2">${escapeHtml(item.name)}</h3>
+            <div class="text-xs font-semibold text-copper mt-0.5">${escapeHtml(item.color)}</div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-ink/10 text-xs text-muted space-y-1">
+            <div><strong class="text-ink/85">Отец:</strong> ${escapeHtml(item.father)}</div>
+            <div><strong class="text-ink/85">Мать:</strong> ${escapeHtml(item.mother)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderArchive() {
+      const years = ['all', '2026', '2025', '2024', '2023'];
+
+      return `
+        <div class="view-transition max-w-7xl mx-auto px-4 sm:px-6 py-12">
+          <div class="max-w-3xl mb-8">
+            <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper">Летопись питомника</div>
+            <h1 class="text-4xl sm:text-5xl font-bold text-ink mt-1">Выпускники и Архив</h1>
+            <p class="text-base text-muted mt-3">
+              Полный список выпускников Emerald Roksi (${state.archive.length} записей). Удобный поиск по кличке, окрасу DSX или городу.
+            </p>
+          </div>
+
+          <div class="liquid-glass rounded-3xl p-4 sm:p-5 mb-6 flex flex-col md:flex-row gap-3 justify-between">
+            <input type="text" value="${escapeHtml(state.archiveSearch)}" oninput="onArchiveSearch(this.value)"
+              placeholder="Поиск по кличке, окрасу или городу..."
+              class="w-full md:w-96 px-4 py-2.5 rounded-2xl bg-surface border border-ink/15 text-sm focus:outline-none focus:border-copper" />
+            <div id="archiveYearTabs" class="flex flex-wrap gap-1.5">
+              ${years.map(y => `
+                <button data-archive-year="${y}" onclick="onArchiveYear('${y}')"
+                  class="px-4 py-2 rounded-full text-xs font-semibold transition ${
+                    state.archiveYear === y ? 'bg-emeraldDeep text-cream border border-copper/40' : 'bg-sand text-muted hover:text-ink'
+                  }">
+                  ${y === 'all' ? 'Все (' + state.archive.length + ')' : y}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div id="archiveResultsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${renderArchiveCardsMarkup()}
+          </div>
+        </div>
+      `;
+    }
+
+    function onArchiveSearch(v) {
+      state.archiveSearch = v;
+      const grid = document.getElementById('archiveResultsGrid');
+      if (grid) {
+        grid.innerHTML = renderArchiveCardsMarkup();
+      } else {
+        renderPage();
+      }
+    }
+
+    function onArchiveYear(y) {
+      state.archiveYear = y;
+      const grid = document.getElementById('archiveResultsGrid');
+      if (grid) {
+        grid.innerHTML = renderArchiveCardsMarkup();
+        document.querySelectorAll('[data-archive-year]').forEach(btn => {
+          const active = btn.dataset.archiveYear === y;
+          btn.className = `px-4 py-2 rounded-full text-xs font-semibold transition ${
+            active ? 'bg-emeraldDeep text-cream border border-copper/40' : 'bg-sand text-muted hover:text-ink'
+          }`;
+        });
+      } else {
+        renderPage();
+      }
+    }
+
+    function renderVideos() {
+      return `
+        <div class="view-transition max-w-7xl mx-auto px-4 sm:px-6 py-12">
+          <div class="max-w-3xl mb-10">
+            <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper">Жизнь питомника</div>
+            <h1 class="text-4xl sm:text-5xl font-bold text-ink mt-1">Видеосюжеты</h1>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            ${state.videos.map(v => `
+              <article class="tilt-card bg-surface rounded-[1.75rem] border border-ink/10 overflow-hidden flex flex-col justify-between">
+                <div class="tilt-glare"></div>
+                <div>
+                  <div class="relative h-56 bg-sand cursor-pointer group overflow-hidden" onclick="openVideoModal('${v.id}')">
+                    ${safeImg(v.photo, v.title)}
+                    <div class="absolute inset-0 bg-ink/25 group-hover:bg-ink/35 transition flex items-center justify-center">
+                      <div class="w-14 h-14 rounded-full liquid-glass text-copper flex items-center justify-center text-xl shadow-lg">
+                        <i class="ph-fill ph-play"></i>
+                      </div>
+                    </div>
+                    <span class="absolute bottom-3 left-3 liquid-glass px-3 py-1 rounded-full font-mono-code text-[11px] font-semibold text-ink">
+                      ${escapeHtml(v.source)} · ${escapeHtml(v.duration)}
+                    </span>
+                  </div>
+                  <div class="p-6">
+                    <div class="text-xs text-muted">${escapeHtml(v.date)}</div>
+                    <h3 class="text-lg font-bold text-ink mt-1">${escapeHtml(v.title)}</h3>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">${escapeHtml(v.desc)}</p>
+                  </div>
+                </div>
+                <div class="px-6 pb-6">
+                  <button onclick="openVideoModal('${v.id}')" class="w-full py-2.5 rounded-xl bg-sand text-ink text-xs font-semibold hover:bg-copperSoft hover:text-copper transition">
+                    Смотреть видео
+                  </button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderContacts() {
+      return `
+        <div class="view-transition max-w-7xl mx-auto px-4 sm:px-6 py-12">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-6 liquid-glass rounded-[2rem] p-6 sm:p-10 space-y-5">
+              <div>
+                <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper">Прямая связь с питомником</div>
+                <h1 class="text-4xl sm:text-5xl font-bold text-ink mt-1">Контакты</h1>
+              </div>
+
+              <div class="space-y-3">
+                <div class="p-4 rounded-2xl bg-surface border border-ink/10">
+                  <div class="text-xs text-muted">Заводчик</div>
+                  <div class="text-2xl font-bold text-ink">${escapeHtml(state.settings.breeder)}</div>
+                  <div class="text-xs font-semibold text-emeraldDeep mt-0.5">${escapeHtml(state.settings.club)}</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-surface border border-ink/10">
+                  <div class="text-xs text-muted">Телефон / WhatsApp / Telegram</div>
+                  <div class="text-xl font-bold text-ink mt-0.5">${escapeHtml(state.settings.phone)}</div>
+                  <div class="flex flex-wrap gap-2 mt-3">
+                    <a href="tel:${state.settings.phone.replace(/[^+\d]/g, '')}" class="px-4 py-2 rounded-xl bg-emeraldDeep text-cream text-xs font-semibold hover:bg-emeraldHover border border-copper/35 transition">Позвонить</a>
+                    <a href="https://wa.me/${getWhatsAppNumber()}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-copperSoft text-copper text-xs font-semibold hover:bg-copper hover:text-white transition">Написать в WhatsApp</a>
+                  </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-surface border border-ink/10 text-sm space-y-1">
+                  <div><strong>E-mail:</strong> ${escapeHtml(state.settings.email)}</div>
+                  <div><strong>Адрес:</strong> ${escapeHtml(state.settings.city)}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 liquid-glass rounded-[2rem] p-6 sm:p-10">
+              <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper">Обратная связь</div>
+              <h2 class="text-3xl font-bold text-ink mt-1">Задать вопрос</h2>
+              <p class="text-sm text-muted mt-2">Оставьте ваши контакты — мы свяжемся с вами, ответим на вопросы о породе и покажем котят по видеосвязи.</p>
+              <form onsubmit="submitContactForm(event)" class="mt-6 space-y-3">
+                <input required minlength="2" type="text" placeholder="Ваше имя *" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm focus:outline-none focus:border-copper" />
+                <input required minlength="6" type="tel" placeholder="Телефон или Telegram *" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm focus:outline-none focus:border-copper" />
+                <textarea rows="3" placeholder="Какого котёнка вы ищете (пол, окрас, тип покрова)..." class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm focus:outline-none focus:border-copper"></textarea>
+                <label class="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
+                  <input required type="checkbox" class="mt-0.5 accent-emeraldDeep" />
+                  <span>Я даю согласие на обработку персональных данных и принимаю <button type="button" onclick="openPrivacyModal()" class="text-emeraldDeep underline hover:text-copper">Политику конфиденциальности</button></span>
+                </label>
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-emeraldDeep text-cream text-sm font-semibold hover:bg-emeraldHover border border-copper/40 transition">
+                  Отправить сообщение
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitContactForm(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('Сообщение успешно отправлено!');
+    }
+
+    // =========================================================================
+    // МОДАЛЬНЫЕ ОКНА (КОТЁНОК, ВИДЕО, ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ)
+    // =========================================================================
+    function showModal() {
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function openKittenModal(id) {
+      const k = state.kittens.find(x => x.id === id);
+      if (!k) return;
+      const waText = encodeURIComponent(`Здравствуйте! Подскажите, пожалуйста, свободен ли котёнок ${k.name} (${k.dsx})?`);
+      document.getElementById('modalBody').innerHTML = `
+        <button onclick="closeModal()" aria-label="Закрыть" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-sand text-ink flex items-center justify-center hover:bg-copperSoft">
+          <i class="ph ph-x"></i>
+        </button>
+        <div class="rounded-2xl overflow-hidden h-64 bg-sand mb-5">${safeImg(k.photo, k.name)}</div>
+        <div class="flex items-center justify-between font-mono-code text-xs text-emeraldDeep font-semibold">
+          <span>${escapeHtml(k.dsx)}</span>
+          <span>Д.р. ${escapeHtml(k.birthDate)}</span>
+        </div>
+        <h3 class="text-3xl font-bold text-ink mt-1">${escapeHtml(k.name)}</h3>
+        <div class="text-sm font-semibold text-copper mt-0.5">${escapeHtml(k.colorPlain)} · ${escapeHtml(k.coat)} · ${escapeHtml(k.gender)}</div>
+        <p class="text-sm text-muted mt-3 leading-relaxed">${escapeHtml(k.note)}</p>
+        <div class="mt-4 p-4 rounded-2xl bg-sand/85 border-l-2 border-copper text-xs space-y-1.5">
+          <div><strong class="text-ink">Мама:</strong> <span class="text-muted">${escapeHtml(k.mother)}</span></div>
+          <div><strong class="text-ink">Папа:</strong> <span class="text-muted">${escapeHtml(k.father)}</span></div>
+          <div><strong class="text-ink">Документы:</strong> <span class="text-muted">Метрика WCF (ФК «РосКош»), ветеринарный паспорт</span></div>
+        </div>
+        <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+          <a href="https://wa.me/${getWhatsAppNumber()}?text=${waText}" target="_blank" rel="noopener noreferrer"
+            class="flex-1 py-3 px-4 rounded-xl bg-emeraldDeep text-cream text-xs font-semibold hover:bg-emeraldHover text-center">
+            Написать в WhatsApp
+          </a>
+          <a href="tel:${state.settings.phone.replace(/[^+\d]/g, '')}"
+            class="py-3 px-5 rounded-xl bg-copperSoft text-copper text-xs font-semibold text-center">
+            Позвонить
+          </a>
+        </div>
+      `;
+      showModal();
+    }
+
+    function openVideoModal(id) {
+      const v = state.videos.find(x => x.id === id);
+      if (!v) return;
+      document.getElementById('modalBody').innerHTML = `
+        <button onclick="closeModal()" aria-label="Закрыть" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-sand text-ink flex items-center justify-center">
+          <i class="ph ph-x"></i>
+        </button>
+        <div class="font-mono-code text-xs text-copper font-semibold">${escapeHtml(v.source)} · ${escapeHtml(v.date)}</div>
+        <h3 class="text-2xl font-bold text-ink mt-1 mb-4">${escapeHtml(v.title)}</h3>
+        <div class="rounded-2xl bg-ink text-cream aspect-video flex flex-col items-center justify-center p-6 text-center">
+          <i class="ph-fill ph-play-circle text-5xl text-copperSoft mb-2"></i>
+          <div class="text-sm font-semibold">Плеер видеосюжета (${escapeHtml(v.duration)})</div>
+          <p class="text-xs text-cream/70 mt-1">В рабочей версии здесь воспроизводится ролик из VK Видео или Rutube.</p>
+        </div>
+        <p class="text-sm text-muted mt-4 leading-relaxed">${escapeHtml(v.desc)}</p>
+      `;
+      showModal();
+    }
+
+    function openPrivacyModal() {
+      document.getElementById('modalBody').innerHTML = `
+        <button onclick="closeModal()" aria-label="Закрыть" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-sand text-ink flex items-center justify-center hover:bg-copperSoft">
+          <i class="ph ph-x"></i>
+        </button>
+        <div class="font-mono-code text-xs text-copper uppercase tracking-wider font-semibold">Редакция от [Дата публикации] · 152-ФЗ РФ</div>
+        <h3 class="text-2xl sm:text-3xl font-bold text-ink mt-1">Политика обработки персональных данных и использования cookie</h3>
+        <div class="mt-4 space-y-3 text-sm text-muted leading-relaxed">
+          <p><strong class="text-ink">1. Общие положения и оператор.</strong> Настоящая Политика составлена в соответствии с Федеральным законом РФ от 27.07.2006 № 152-ФЗ «О персональных данных» и определяет порядок обработки и защиты данных на сайте <span class="text-emeraldDeep font-semibold">crystalroksi.ru</span> (питомник «Emerald Roksi / Crystal Roksi»).<br />
+          Оператор: <span class="text-ink font-medium">Бойко Оксана [Отчество]</span>, статус: <span class="text-ink font-medium">[физическое лицо / самозанятая / ИП]</span>, ИНН: <span class="text-ink font-medium">[ИНН Оксаны]</span>, адрес: <span class="text-ink font-medium">[Город, область / почтовый адрес для обращений]</span>.</p>
+
+          <p><strong class="text-ink">2. Какие данные обрабатываются.</strong> Сайт не собирает паспортные данные, платёжные реквизиты и биометрию. Пользователь может добровольно передать через форму обратной связи или мессенджеры: имя, номер телефона, адрес электронной почты, ник в мессенджере и текст сообщения.</p>
+
+          <p><strong class="text-ink">3. Цели и способы обработки.</strong> Данные используются исключительно для обратной связи, консультации о породе донской сфинкс, ответа о наличии котят и согласования их передачи. Действия с данными: сбор, запись, систематизация, хранение, уточнение и удаление (автоматизированным и неавтоматизированным способами).</p>
+
+          <p><strong class="text-ink">4. Файлы cookie и технические данные.</strong> На сайте используются необходимые технические файлы cookie и локальное хранилище браузера (например, для сохранения вашего выбора о согласии с уведомлением о cookie). В случае подключения сервисов веб-аналитики (например, <span class="text-ink font-medium">[Яндекс.Метрика — если будет подключена]</span>) могут обрабатываться обезличенные данные: IP-адрес, тип браузера и устройства.</p>
+
+          <p><strong class="text-ink">5. Сроки хранения и передача третьим лицам.</strong> Персональные данные хранятся до достижения целей обратной связи или до момента отзыва согласия пользователем (но не более <span class="text-ink font-medium">[например, 1 года]</span> после последнего обращения). Данные не передаются третьим лицам, за исключением случаев, предусмотренных законом РФ.</p>
+
+          <p><strong class="text-ink">6. Права пользователя и отзыв согласия.</strong> Пользователь вправе запросить уточнение, блокировку или удаление своих данных, а также отозвать согласие на обработку, направив письмо на <span class="text-emeraldDeep font-semibold">${escapeHtml(state.settings.email)}</span> или позвонив по телефону <span class="text-emeraldDeep font-semibold">${escapeHtml(state.settings.phone)}</span>.</p>
+        </div>
+        <button onclick="closeModal()" class="mt-6 w-full py-3 rounded-xl bg-emeraldDeep text-cream text-xs font-semibold hover:bg-emeraldHover transition">
+          Понятно, закрыть
+        </button>
+      `;
+      showModal();
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function onModalBackdrop(e) {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    }
+
+    // =========================================================================
+    // КАБИНЕТ ОКСАНЫ (АДМИНКА)
+    // =========================================================================
+    function switchAdminTab(tab) {
+      state.adminTab = tab;
+      document.querySelectorAll('.adm-tab').forEach(el => {
+        el.className = 'adm-tab p-4 rounded-2xl text-left border transition liquid-glass text-ink hover:border-copper/40';
+      });
+      const map = { kittens: 'admTabKittens', shows: 'admTabShows', contacts: 'admTabContacts' };
+      const active = document.getElementById(map[tab]);
+      if (active) active.className = 'adm-tab p-4 rounded-2xl text-left border transition bg-emeraldDeep text-cream border-copper/50 shadow-md';
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      syncContactsAndBadges();
+      const main = document.getElementById('adminMain');
+
+      if (state.adminTab === 'kittens') {
+        const list = state.kittens.filter(k => k.status !== 'Нашёл семью');
+        main.innerHTML = `
+          <div class="view-transition space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-2xl font-bold text-ink">Котята на витрине</h2>
+                <p class="text-sm text-muted">Нажмите «🏠 Нашёл дом», чтобы автоматически перенести выпускника в Архив.</p>
+              </div>
+              <button onclick="openAddKittenModal()" class="px-5 py-3 rounded-2xl bg-emeraldDeep text-cream text-sm font-bold hover:bg-emeraldHover border border-copper/40 transition shadow-md self-start inline-flex items-center gap-2">
+                <i class="ph ph-plus-circle text-copperSoft text-lg"></i>
+                <span>Добавить котёнка</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${list.map(k => `
+                <div class="liquid-glass rounded-3xl p-5 flex flex-col justify-between gap-4">
+                  <div class="flex gap-4 items-start">
+                    <div class="w-20 h-20 rounded-2xl overflow-hidden bg-sand shrink-0">${safeImg(k.photo, k.name)}</div>
+                    <div class="min-w-0 flex-1">
+                      <div class="font-mono-code text-xs text-copper font-semibold">${escapeHtml(k.dsx)} · ${escapeHtml(k.coat)}</div>
+                      <div class="text-lg font-bold text-ink truncate">${escapeHtml(k.name)}</div>
+                      <div class="text-xs text-muted">${escapeHtml(k.gender)} · Д.р. ${escapeHtml(k.birthDate)}</div>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2 pt-3 border-t border-ink/10">
+                    <button onclick="changeStatus('${k.id}', 'Свободен')" class="py-2.5 rounded-xl text-xs font-bold border ${k.status === 'Свободен' ? 'bg-emeraldDeep text-cream border-emeraldDeep' : 'bg-surface text-ink border-ink/15'}">Свободен</button>
+                    <button onclick="changeStatus('${k.id}', 'Резерв')" class="py-2.5 rounded-xl text-xs font-bold border ${k.status === 'Резерв' ? 'bg-copper text-white border-copper' : 'bg-surface text-ink border-ink/15'}">Резерв</button>
+                    <button onclick="openGraduateDialog('${k.id}')" class="py-2.5 rounded-xl text-xs font-bold border border-ink/15 bg-sand text-ink hover:bg-ink hover:text-cream transition">🏠 Нашёл дом</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.adminTab === 'shows') {
+        main.innerHTML = `
+          <div class="view-transition space-y-6">
+            <div class="liquid-glass rounded-3xl p-6 sm:p-8 space-y-5">
+              <div>
+                <h2 class="text-2xl font-bold text-ink">Добавить выставку или новость</h2>
+                <p class="text-sm text-muted">Запись сразу появится в разделе «Выставки и пресса» на главной странице.</p>
+              </div>
+              <form onsubmit="submitNewShow(event)" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input id="inShowDate" required type="text" placeholder="Дата (например: 18 ноября 2026)" class="px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm" />
+                  <select id="inShowGroup" class="px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm">
+                    <option value="2026">Раздел: 2026</option>
+                    <option value="2025">Раздел: 2025</option>
+                    <option value="2024">Раздел: 2024</option>
+                    <option value="2023">Раздел: 2023</option>
+                    <option value="press">Раздел: Журнал «Друг» / Пресса</option>
+                  </select>
+                  <input id="inShowCity" required type="text" value="г. Калининград" class="px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm" />
+                </div>
+                <input id="inShowTitle" required type="text" placeholder="Название выставки" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm" />
+                <textarea id="inShowRes" required rows="2" placeholder="Результаты и награды..." class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm"></textarea>
+                <button type="submit" class="px-6 py-3 rounded-2xl bg-emeraldDeep text-cream text-sm font-bold hover:bg-emeraldHover border border-copper/40 transition">Опубликовать запись</button>
+              </form>
+            </div>
+
+            <div class="space-y-3">
+              <h3 class="text-lg font-bold text-ink">Опубликованные записи (${state.shows.length})</h3>
+              ${state.shows.map(s => `
+                <div class="liquid-glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div class="font-mono-code text-xs text-copper font-semibold">${escapeHtml(s.date)} · ${escapeHtml(s.city)}</div>
+                    <div class="font-bold text-sm text-ink mt-0.5">${escapeHtml(s.title)}</div>
+                    <p class="text-xs text-muted mt-1">${escapeHtml(s.results)}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        main.innerHTML = `
+          <div class="view-transition liquid-glass rounded-3xl p-6 sm:p-8 space-y-5">
+            <div>
+              <h2 class="text-2xl font-bold text-ink">Контакты и приветствие</h2>
+              <p class="text-sm text-muted">Изменения сразу применяются на всех страницах сайта.</p>
+            </div>
+            <form onsubmit="submitSettings(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-muted mb-1">Телефон</label>
+                  <input id="cfgPhone" required type="text" value="${escapeHtml(state.settings.phone)}" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-muted mb-1">Электронная почта</label>
+                  <input id="cfgEmail" required type="email" value="${escapeHtml(state.settings.email)}" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-muted mb-1">Приветственный текст на главном экране</label>
+                <textarea id="cfgWelcome" required rows="3" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm">${escapeHtml(state.settings.welcomeText)}</textarea>
+              </div>
+              <button type="submit" class="px-6 py-3 rounded-2xl bg-emeraldDeep text-cream text-sm font-bold hover:bg-emeraldHover border border-copper/40 transition">Сохранить изменения</button>
+            </form>
+          </div>
+        `;
+      }
+    }
+
+    function changeStatus(id, st) {
+      const k = state.kittens.find(x => x.id === id);
+      if (!k) return;
+      k.status = st;
+      renderAdmin();
+      showToast(`Статус «${k.name}» изменён на «${st}»`);
+    }
+
+    function openGraduateDialog(id) {
+      const k = state.kittens.find(x => x.id === id);
+      if (!k) return;
+      document.getElementById('modalBody').innerHTML = `
+        <button onclick="closeModal()" aria-label="Закрыть" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-sand text-ink flex items-center justify-center"><i class="ph ph-x"></i></button>
+        <h3 class="text-2xl font-bold text-ink">Перенос в Архив выпускников</h3>
+        <p class="text-sm text-muted mt-2">
+          Котёнок <strong>${escapeHtml(k.name)}</strong> исчезнет из свободных котят и автоматически появится в разделе <strong>«Выпускники и Архив»</strong>.
+        </p>
+        <form onsubmit="confirmGraduate(event, '${k.id}')" class="mt-4 space-y-3">
+          <label class="block text-xs font-semibold text-ink">В какой город уехал котёнок?</label>
+          <input id="gradCity" required type="text" value="г. Калининград" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm" />
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-emeraldDeep text-cream text-sm font-bold hover:bg-emeraldHover transition">
+            Подтвердить перенос в Архив
+          </button>
+        </form>
+      `;
+      showModal();
+    }
+
+    function confirmGraduate(e, id) {
+      e.preventDefault();
+      const city = document.getElementById('gradCity').value.trim() || 'г. Калининград';
+      const k = state.kittens.find(x => x.id === id);
+      if (!k) return;
+      k.status = 'Нашёл семью';
+      const year = (k.birthDate.match(/\d{4}/) || ['2026'])[0];
+      state.archive.unshift({
+        name: k.name, date: k.birthDate, year,
+        color: `${k.dsx} (${k.colorPlain})`, father: k.father, mother: k.mother, city
+      });
+      closeModal();
+      renderAdmin();
+      showToast(`«${k.name}» перенесён в Архив (${city})`);
+    }
+
+    function openAddKittenModal() {
+      document.getElementById('modalBody').innerHTML = `
+        <button onclick="closeModal()" aria-label="Закрыть" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-sand text-ink flex items-center justify-center"><i class="ph ph-x"></i></button>
+        <h3 class="text-2xl font-bold text-ink">Добавить нового котёнка</h3>
+        <form onsubmit="submitNewKitten(event)" class="mt-4 space-y-3">
+          <input id="nkName" required type="text" placeholder="Кличка котёнка" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm" />
+          <div class="grid grid-cols-2 gap-3">
+            <select id="nkGender" class="px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm">
+              <option value="Кот (1.0)">Кот (1.0)</option>
+              <option value="Кошка (0.1)">Кошка (0.1)</option>
+            </select>
+            <input id="nkBirth" required type="text" value="15.12.2026" class="px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <input id="nkDsx" required type="text" value="DSX 1.0 a" class="px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm" />
+            <input id="nkColor" required type="text" value="Голубой" class="px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm" />
+          </div>
+          <select id="nkCoat" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm">
+            <option value="Голый">Голый</option>
+            <option value="Велюр">Велюр</option>
+            <option value="Флок">Флок</option>
+            <option value="Браш">Браш</option>
+          </select>
+          <textarea id="nkNote" rows="2" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm">Очень ласковый и ручной малыш, приучен к лотку и когтеточке.</textarea>
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-emeraldDeep text-cream text-sm font-bold hover:bg-emeraldHover transition">
+            Опубликовать на сайте
+          </button>
+        </form>
+      `;
+      showModal();
+    }
+
+    function submitNewKitten(e) {
+      e.preventDefault();
+      const item = {
+        id: 'k' + Date.now(),
+        name: document.getElementById('nkName').value.trim(),
+        gender: document.getElementById('nkGender').value,
+        birthDate: document.getElementById('nkBirth').value.trim(),
+        dsx: document.getElementById('nkDsx').value.trim(),
+        colorPlain: document.getElementById('nkColor').value.trim(),
+        coat: document.getElementById('nkCoat').value,
+        mother: 'Kukla NatalyDon (окрас n)',
+        father: 'Царь Николай Emerald Roksi (окрас a)',
+        status: 'Свободен',
+        photo: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=900&q=85',
+        note: document.getElementById('nkNote').value.trim()
+      };
+      state.kittens.unshift(item);
+      closeModal();
+      renderAdmin();
+      showToast(`Котёнок «${item.name}» добавлен на витрину!`);
+    }
+
+    function submitNewShow(e) {
+      e.preventDefault();
+      const group = document.getElementById('inShowGroup').value || '2026';
+      state.shows.unshift({
+        id: 's' + Date.now(),
+        group,
+        date: document.getElementById('inShowDate').value.trim(),
+        city: document.getElementById('inShowCity').value.trim(),
+        title: document.getElementById('inShowTitle').value.trim(),
+        judges: 'Экспертная комиссия выставки',
+        results: document.getElementById('inShowRes').value.trim()
+      });
+      state.activeTimelineYear = group;
+      renderAdmin();
+      showToast('Новость с выставки добавлена!');
+    }
+
+    function submitSettings(e) {
+      e.preventDefault();
+      state.settings.phone = document.getElementById('cfgPhone').value.trim();
+      state.settings.email = document.getElementById('cfgEmail').value.trim();
+      state.settings.welcomeText = document.getElementById('cfgWelcome').value.trim();
+      syncContactsAndBadges();
+      showToast('Контакты и приветствие обновлены!');
+    }
+
+    // =========================================================================
+    // ДВИЖЕНИЕ: УМНАЯ ШАПКА, ПАРАЛЛАКС, 3D-НАКЛОН КАРТОЧЕК И SCROLL-REVEAL
+    // =========================================================================
+    let scrollTick = false;
+    let lastScrollY = 0;
+
+    function updateSmartHeader() {
+      const header = document.getElementById('siteHeader');
+      if (!header) return;
+      const protoBar = document.getElementById('protoBar');
+      const drawer = document.getElementById('mobileNavDrawer');
+      const drawerOpen = drawer && !drawer.classList.contains('hidden');
+      const sy = window.scrollY || 0;
+
+      // Пока видна полоска прототипа — держим шапку ровно под ней (+8px); при скролле — аккуратно в 10px от верха экрана
+      if (protoBar) {
+        const rect = protoBar.getBoundingClientRect();
+        if (rect.bottom > 2) {
+          header.style.top = `${Math.round(rect.bottom + 8)}px`;
+        } else {
+          header.style.top = 'max(10px, env(safe-area-inset-top))';
+        }
+      } else {
+        header.style.top = 'max(10px, env(safe-area-inset-top))';
+      }
+
+      if (drawerOpen || sy < 90) {
+        header.classList.remove('is-hidden');
+      } else if (sy > lastScrollY + 6) {
+        header.classList.add('is-hidden');
+      } else if (sy < lastScrollY - 6) {
+        header.classList.remove('is-hidden');
+      }
+      lastScrollY = sy;
+    }
+
+    function initMotion() {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      if (!reduced && canHover) {
+        document.querySelectorAll('.tilt-card').forEach(card => {
+          card.addEventListener('mousemove', e => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const px = (x / rect.width) - 0.5;
+            const py = (y / rect.height) - 0.5;
+            card.style.transform = `perspective(1000px) rotateX(${(-py * 7).toFixed(2)}deg) rotateY(${(px * 7).toFixed(2)}deg) translateY(-3px)`;
+            card.style.setProperty('--gx', `${x}px`);
+            card.style.setProperty('--gy', `${y}px`);
+          });
+          card.addEventListener('mouseleave', () => {
+            card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+          });
+        });
+
+        const hero = document.getElementById('heroStage');
+        if (hero) {
+          hero.addEventListener('mousemove', e => {
+            const cx = e.clientX - window.innerWidth / 2;
+            const cy = e.clientY - window.innerHeight / 2;
+            hero.querySelectorAll('[data-mouse-depth]').forEach(el => {
+              const depth = parseFloat(el.dataset.mouseDepth) || 0;
+              el.style.transform = `translate3d(${(cx * depth).toFixed(1)}px, ${(cy * depth).toFixed(1)}px, 0)`;
+            });
+          });
+        }
+      }
+
+      const io = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.reveal').forEach(el => {
+        if (reduced) el.classList.add('is-visible');
+        else io.observe(el);
+      });
+
+      drawDenseWorldMap();
+      updateScrollTagline();
+    }
+
+    function updateScrollTagline() {
+      const box = document.getElementById('scrollTagline');
+      if (!box) return;
+      const words = box.querySelectorAll('.tagline-word');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        words.forEach(w => w.classList.add('is-lit'));
+        return;
+      }
+      const vh = window.innerHeight || 800;
+      const rect = box.getBoundingClientRect();
+      const start = vh * 0.9;
+      const end = vh * 0.35;
+      const progress = Math.min(1, Math.max(0, (start - rect.top) / (start - end)));
+      const litCount = Math.floor(progress * words.length);
+      words.forEach((w, idx) => {
+        if (idx <= litCount) w.classList.add('is-lit');
+        else w.classList.remove('is-lit');
+      });
+    }
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      updateSmartHeader();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        drawDenseWorldMap();
+      }, 150);
+    }, { passive: true });
+
+    window.addEventListener('scroll', () => {
+      if (!scrollTick) {
+        window.requestAnimationFrame(() => {
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!reduced) {
+            const sy = window.scrollY || 0;
+            document.querySelectorAll('[data-scroll-parallax]').forEach(el => {
+              const factor = parseFloat(el.dataset.scrollParallax) || 0;
+              if (sy < window.innerHeight * 1.4) {
+                el.style.transform = `translate3d(0, ${(sy * factor).toFixed(1)}px, 0)`;
+              }
+            });
+          }
+          updateScrollTagline();
+          updateSmartHeader();
+          scrollTick = false;
+        });
+        scrollTick = true;
+      }
+    }, { passive: true });
+
+    // Закрытие модалок и мобильного меню по клавише Esc и тапу вне меню
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeModal();
+        closeMobileNav();
+      }
+    });
+
+    document.addEventListener('click', e => {
+      const drawer = document.getElementById('mobileNavDrawer');
+      const header = document.getElementById('siteHeader');
+      if (drawer && !drawer.classList.contains('hidden') && header && !header.contains(e.target)) {
+        closeMobileNav();
+      }
+    });
+
+    updateSmartHeader();
+
+    window.onload = function () {
+      initCookieBanner();
+      navigate('home');
+    };
+  </script>
+</body>
+</html>
