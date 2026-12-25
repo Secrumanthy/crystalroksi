@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru" class="is-loading">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Демо для согласования: не индексировать. Убрать перед запуском -->
+  <meta name="robots" content="noindex, nofollow" />
+  <script>
+    // Страховка: если скрипт сайта не запустится, заставка не должна остаться навсегда
+    window.erFailsafe = setTimeout(function () {
+      document.documentElement.classList.remove('is-loading');
+      var p = document.getElementById('sitePreloader');
+      if (p) p.classList.add('is-done');
+    }, 12000);
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F4EF" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Emerald Roksi (Crystal Roksi) — Питомник донских сфинксов</title>
+  <meta name="description" content="Монопородный питомник донских сфинксов Emerald Roksi (Crystal Roksi), система WCF, клуб РосКош. Котята, производители и выпускники в Калининградской области." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <!-- TopoJSON для точных географических контуров карты мира -->
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+
+  <!-- Шрифты -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.pexels.com" crossorigin>
+  <link rel="dns-prefetch" href="https://images.pexels.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Geist+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F7F4EF',
+            sand: '#EFEAE2',
+            surface: '#FDFBF7',
+            ink: '#1C1B1A',
+            muted: '#635D56',
+            emeraldDeep: '#2F483E',
+            emeraldHover: '#22362E',
+            copper: '#A8643B',
+            copperSoft: '#F3E6DC'
+          },
+          fontFamily: {
+            sans: ['"Manrope"', 'system-ui', 'sans-serif'],
+            mono: ['"Geist Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="paper-grain min-h-screen flex flex-col selection:bg-emeraldDeep selection:text-cream">
+
+  <!-- ПРЕЛОАДЕР EMERALD ROKSI (SVG-АПЕРТУРА) -->
+  <div id="sitePreloader" class="er-preloader" role="presentation" aria-hidden="true">
+    <svg id="erCurtainSvg" class="er-preloader__curtain" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="erEmeraldGrad" cx="50%" cy="46%" r="72%">
+          <stop offset="0%" stop-color="#2F483E" />
+          <stop offset="58%" stop-color="#22362E" />
+          <stop offset="100%" stop-color="#172620" />
+        </radialGradient>
+        <pattern id="erGrainPat" width="24" height="24" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1" fill="rgba(247, 244, 239, 0.045)" />
+        </pattern>
+        <mask id="erApertureMask">
+          <rect id="erMaskBase" x="0" y="0" width="100%" height="100%" fill="#FFFFFF" />
+          <rect id="erApertureHole" x="50%" y="50%" width="0" height="0" rx="0" ry="0" fill="#000000" />
+        </mask>
+      </defs>
+      <rect id="erCurtainFill" x="0" y="0" width="100%" height="100%" fill="url(#erEmeraldGrad)" mask="url(#erApertureMask)" />
+      <rect id="erCurtainGrain" x="0" y="0" width="100%" height="100%" fill="url(#erGrainPat)" mask="url(#erApertureMask)" />
+      <rect id="erApertureRim" x="50%" y="50%" width="0" height="0" rx="0" ry="0" fill="none" stroke="#A8643B" stroke-width="1.5" stroke-opacity="0" />
+    </svg>
+
+    <div class="er-preloader__stage">
+      <div class="er-preloader__lockup" id="erWordLockup">
+        <span class="er-preloader__word er-preloader__word--left" id="erWordLeft">EMERALD</span>
+        <span class="er-preloader__word er-preloader__word--right" id="erWordRight">ROKSI</span>
+      </div>
+    </div>
+
+    <div class="er-preloader__progress" id="erProgress"><span></span></div>
+  </div>
+
+  <!-- СЛУЖЕБНАЯ ПАНЕЛЬ ПРОТОТИПА -->
+  <div id="protoBar" class="bg-ink text-cream text-xs relative z-50 border-b border-copper/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-copper"></span>
+        <span class="text-cream/85 font-medium">Прототип · Переключатель режима (не виден обычным посетителям)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="replayPreloaderBtn" type="button" onclick="replaySitePreloader()"
+          class="px-3 py-1 rounded-full font-semibold transition bg-white/10 hover:bg-copper/80 text-cream/90 hover:text-white border border-white/15 inline-flex items-center gap-1.5"
+          title="Повторить анимацию прелоадера">
+          <i class="ph ph-arrow-counter-clockwise text-sm"></i>
+          <span>Прелоадер</span>
+        </button>
+        <div class="inline-flex rounded-full bg-white/10 p-0.5 border border-white/10">
+          <button id="modeBtnSite" onclick="switchMode('site')"
+            class="px-3.5 py-1 rounded-full font-semibold transition bg-cream text-ink shadow-sm">
+            Витрина питомника
+          </button>
+          <button id="modeBtnAdmin" onclick="switchMode('admin')"
+            class="px-3.5 py-1 rounded-full font-semibold transition text-cream/85 hover:text-white flex items-center gap-1.5">
+            <span>Кабинет Оксаны</span>
+            <span class="bg-copper text-white text-[10px] px-1.5 py-0.5 rounded-full uppercase tracking-wider">Админка</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ -->
+  <div id="toastDock" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ПЛАШКА УВЕДОМЛЕНИЯ О COOKIE (под модалками z-[60], чтобы не перекрывать кнопку закрытия на телефоне) -->
+  <div id="cookieBanner" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-md z-[55] liquid-glass rounded-2xl p-4 sm:p-5 border border-copper/30 shadow-2xl view-transition">
+    <div class="flex items-start gap-3">
+      <div class="w-9 h-9 rounded-xl bg-copperSoft text-copper flex items-center justify-center shrink-0">
+        <i class="ph ph-cookie text-lg"></i>
+      </div>
+      <div class="text-xs text-muted leading-relaxed">
+        <strong class="text-ink block mb-1">Мы используем файлы cookie</strong>
+        Сайт использует только необходимые технические cookie для корректной работы страниц. Продолжая пользоваться сайтом, вы соглашаетесь с
+        <button onclick="openPrivacyModal()" class="text-emeraldDeep font-semibold underline decoration-copper/60 underline-offset-2 hover:text-copper transition">Политикой конфиденциальности</button>.
+      </div>
+    </div>
+    <div class="mt-3.5 flex items-center justify-end gap-2">
+      <button onclick="openPrivacyModal()" class="px-3.5 py-2 rounded-xl bg-sand text-ink text-xs font-semibold hover:bg-copperSoft transition">
+        Подробнее
+      </button>
+      <button onclick="acceptCookies()" class="px-4 py-2 rounded-xl bg-emeraldDeep text-cream text-xs font-semibold hover:bg-emeraldHover border border-copper/40 transition">
+        Понятно, принять
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- РЕЖИМ 1: ПУБЛИЧНАЯ ВИТРИНА ПИТОМНИКА                                   -->
+  <!-- ===================================================================== -->
+  <div id="siteShell" class="flex-1 flex flex-col clip-x">
+
+    <!-- ПЛАВАЮЩАЯ НАВИГАЦИЯ (поднята ближе к верхнему краю, динамически учитывает полоску прототипа) -->
+    <header id="siteHeader" class="fixed top-12 left-0 right-0 z-40 px-3 sm:px-6 pointer-events-none">
+      <div class="pointer-events-auto max-w-7xl mx-auto liquid-glass rounded-full px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3" style="transform: translateZ(0);">
+        <!-- Логотип -->
+        <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left pl-1 shrink-0">
+          <div class="w-9 h-9 rounded-full bg-emeraldDeep text-cream border border-copper/50 flex items-center justify-center font-bold text-sm shadow-sm">
+            ER
+          </div>
+          <div class="leading-none">
+            <div class="text-base sm:text-lg font-bold text-ink tracking-tight">Emerald Roksi</div>
+            <div class="font-mono-code text-[10px] uppercase tracking-[0.14em] text-copper mt-0.5">Crystal Roksi · DSX</div>
+          </div>
+        </button>
+
+        <!-- Десктоп-навигация (все 7 разделов) -->
+        <nav aria-label="Основная навигация" class="hidden xl:flex items-center gap-1 text-xs font-semibold">
+          <button data-nav="home" onclick="navigate('home')" class="nav-pill px-3 py-2 rounded-full transition">Главная</button>
+          <button data-nav="kittens" onclick="navigate('kittens')" class="nav-pill px-3 py-2 rounded-full transition flex items-center gap-1.5">
+            <span>Котята для вас</span>
+            <span id="navKittenCount" class="px-1.5 py-0.5 rounded-full bg-copper text-white font-mono-code text-[10px]">2</span>
+          </button>
+          <button data-nav="breeders" onclick="navigate('breeders')" class="nav-pill px-3 py-2 rounded-full transition">Производители</button>
+          <button data-nav="archive" onclick="navigate('archive')" class="nav-pill px-3 py-2 rounded-full transition">Выпускники и Архив</button>
+          <button data-nav="retired" onclick="navigate('retired')" class="nav-pill px-3 py-2 rounded-full transition">Завершившие работу</button>
+          <button data-nav="videos" onclick="navigate('videos')" class="nav-pill px-3 py-2 rounded-full transition">Видеосюжеты</button>
+          <button data-nav="contacts" onclick="navigate('contacts')" class="nav-pill px-3 py-2 rounded-full transition">Контакты</button>
+        </nav>
+
+        <!-- Правые действия -->
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="headerPhoneLink" href="tel:+79097775026"
+            class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emeraldDeep text-cream text-xs font-semibold hover:bg-emeraldHover border border-copper/40 transition shadow-sm">
+            <i class="ph ph-phone text-copperSoft text-sm"></i>
+            <span id="headerPhoneText">8 909 777 50 26</span>
+          </a>
+          <button id="mobileNavBtn" onclick="toggleMobileNav()" aria-label="Открыть меню" aria-expanded="false"
+            class="xl:hidden w-10 h-10 rounded-full bg-sand text-ink border border-copper/25 flex items-center justify-center hover:bg-copperSoft transition">
+            <i class="ph ph-list text-xl"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Мобильное меню с подсветкой активного раздела и кнопкой звонка -->
+      <div id="mobileNavDrawer" class="hidden xl:hidden pointer-events-auto mt-2 max-w-md ml-auto liquid-glass rounded-3xl p-4 space-y-1 shadow-xl">
+        <button data-mobile-nav="home" onclick="navigate('home'); closeMobileNav()" class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-sand/80 transition">Главная</button>
+        <button data-mobile-nav="kittens" onclick="navigate('kittens'); closeMobileNav()" class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-sand/80 transition flex justify-between items-center">
+          <span>Котята для вас</span>
+          <span id="mobileKittenCount" class="px-2 py-0.5 rounded-full bg-copper text-white font-mono-code text-xs">2</span>
+        </button>
+        <button data-mobile-nav="breeders" onclick="navigate('breeders'); closeMobileNav()" class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-sand/80 transition">Производители</button>
+        <button data-mobile-nav="archive" onclick="navigate('archive'); closeMobileNav()" class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-sand/80 transition">Выпускники и Архив</button>
+        <button data-mobile-nav="retired" onclick="navigate('retired'); closeMobileNav()" class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-sand/80 transition">Завершившие работу</button>
+        <button data-mobile-nav="videos" onclick="navigate('videos'); closeMobileNav()" class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-sand/80 transition">Видеосюжеты</button>
+        <button data-mobile-nav="contacts" onclick="navigate('contacts'); closeMobileNav()" class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-sand/80 transition">Контакты</button>
+        <div class="pt-2 mt-2 border-t border-ink/10 sm:hidden">
+          <a id="mobilePhoneLink" href="tel:+79097775026"
+            class="w-full py-3 px-4 rounded-2xl bg-emeraldDeep text-cream text-sm font-semibold flex items-center justify-center gap-2 border border-copper/40">
+            <i class="ph ph-phone text-copperSoft text-base"></i>
+            <span id="mobilePhoneText">8 909 777 50 26</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- ОСНОВНАЯ ОБЛАСТЬ -->
+    <main id="siteMain" class="flex-1 clip-x pt-24 sm:pt-28"></main>
+
+    <!-- ПОДВАЛ С ПОЛИТИКОЙ КОНФИДЕНЦИАЛЬНОСТИ -->
+    <footer class="mt-20 border-t border-copper/25 bg-sand/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div>
+          <div class="text-2xl font-bold text-ink tracking-tight">Emerald Roksi</div>
+          <div class="font-mono-code text-[11px] uppercase tracking-widest text-copper mt-1">Crystal Roksi · DSX Cattery</div>
+          <p class="text-sm text-muted mt-4 leading-relaxed">
+            Монопородный питомник донских сфинксов. Зарегистрирован в системе WCF, РОО Фелинологический клуб «РосКош» (г. Москва).
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-mono-code text-[11px] uppercase tracking-widest text-copper mb-3">Разделы</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="navigate('home')" class="hover:text-copper transition">Главная</button></li>
+            <li><button onclick="navigate('kittens')" class="hover:text-copper transition">Котята для вас</button></li>
+            <li><button onclick="navigate('breeders')" class="hover:text-copper transition">Производители</button></li>
+            <li><button onclick="navigate('archive')" class="hover:text-copper transition">Выпускники и Архив</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-mono-code text-[11px] uppercase tracking-widest text-copper mb-3">Информация</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="navigate('retired')" class="hover:text-copper transition">Завершившие работу</button></li>
+            <li><button onclick="navigate('videos')" class="hover:text-copper transition">Видеосюжеты</button></li>
+            <li><button onclick="navigate('contacts')" class="hover:text-copper transition">Контакты и доставка</button></li>
+            <li><button onclick="openPrivacyModal()" class="text-emeraldDeep font-semibold underline decoration-copper/60 underline-offset-4 hover:text-copper transition">Политика конфиденциальности</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-mono-code text-[11px] uppercase tracking-widest text-copper mb-3">Заводчик</h4>
+          <div class="font-bold text-ink" id="footerOwner">Оксана Бойко</div>
+          <div class="text-sm text-muted mt-1" id="footerCity">Россия, Калининградская область, г. Гурьевск</div>
+          <div class="text-sm font-semibold text-emeraldDeep mt-3" id="footerPhone">8 909 777 50 26</div>
+          <div class="text-sm text-muted mt-0.5" id="footerEmail">Oksana.boyko.81@mail.ru</div>
+        </div>
+      </div>
+      <div class="border-t border-ink/10 py-4 px-4 text-center text-xs text-muted flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+        <span>© Питомник донских сфинксов «Emerald Roksi» (crystalroksi.ru)</span>
+        <span class="text-copper">•</span>
+        <button onclick="openPrivacyModal()" class="hover:text-copper transition underline underline-offset-2">Политика конфиденциальности (152-ФЗ)</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- РЕЖИМ 2: КАБИНЕТ ОКСАНЫ (АДМИН-ПАНЕЛЬ)                                 -->
+  <!-- ===================================================================== -->
+  <div id="adminShell" class="hidden flex-1 bg-sand/60 clip-x">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div class="liquid-glass rounded-3xl p-6 sm:p-8 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 font-mono-code text-[11px] uppercase tracking-wider text-copper bg-copperSoft px-3 py-1 rounded-full border border-copper/20">
+            <i class="ph ph-sparkle"></i>
+            <span>Личный кабинет владельца</span>
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-bold text-ink mt-2">Здравствуйте, Оксана!</h1>
+          <p class="text-sm text-muted mt-1">
+            Добавляйте котят, переносите выпускников в архив одной кнопкой, публикуйте новости с выставок и обновляйте контакты.
+          </p>
+        </div>
+        <button onclick="switchMode('site')"
+          class="self-start sm:self-center inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emeraldDeep text-cream text-sm font-semibold hover:bg-emeraldHover border border-copper/40 transition shadow-sm">
+          <span>Вернуться на сайт</span>
+          <i class="ph ph-arrow-right"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+        <button id="admTabKittens" onclick="switchAdminTab('kittens')"
+          class="adm-tab p-4 rounded-2xl text-left border transition bg-emeraldDeep text-cream border-copper/50 shadow-md">
+          <i class="ph ph-paw-print text-2xl mb-1 block text-copperSoft"></i>
+          <div class="font-bold text-base">Котята</div>
+          <div class="text-xs opacity-80" id="admKittenStat">3 на витрине</div>
+        </button>
+        <button id="admTabShows" onclick="switchAdminTab('shows')"
+          class="adm-tab p-4 rounded-2xl text-left border transition liquid-glass text-ink hover:border-copper/40">
+          <i class="ph ph-trophy text-2xl mb-1 block text-copper"></i>
+          <div class="font-bold text-base">Выставки и новости</div>
+          <div class="text-xs text-muted">Добавить победу или запись</div>
+        </button>
+        <button id="admTabContacts" onclick="switchAdminTab('contacts')"
+          class="adm-tab p-4 rounded-2xl text-left border transition liquid-glass text-ink hover:border-copper/40">
+          <i class="ph ph-phone-call text-2xl mb-1 block text-emeraldDeep"></i>
+          <div class="font-bold text-base">Контакты</div>
+          <div class="text-xs text-muted">Телефон, почта, приветствие</div>
+        </button>
+      </div>
+
+      <div id="adminMain"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-[60] bg-ink/55 backdrop-blur-md flex items-center justify-center p-4" onclick="onModalBackdrop(event)">
+    <div id="modalBody" class="bg-surface rounded-3xl max-w-2xl w-full max-h-[88svh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative border border-copper/30"></div>
+  </div>
+
+  <!-- ЛАЙТБОКС ДЛЯ КРУПНОГО ПРОСМОТРА ФОТОГРАФИЙ -->
+  <div id="imageLightbox" role="dialog" aria-modal="true" aria-label="Увеличенный просмотр фотографии"
+    class="hidden fixed inset-0 z-[75] bg-ink/84 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 cursor-pointer"
+    onclick="onLightboxBackdrop(event)">
+    <div class="lightbox-panel relative w-fit min-w-[260px] max-w-[96vw] sm:max-w-[92vw] lg:max-w-6xl 2xl:max-w-7xl flex flex-col items-center">
+      <!-- Крупная контрастная кнопка закрытия для телефонов и слабовидящих -->
+      <div class="w-full flex justify-end mb-2">
+        <button id="lightboxCloseBtn" type="button" onclick="event.stopPropagation(); closeImageLightbox()" aria-label="Закрыть просмотр фотографии"
+          class="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-full bg-surface text-ink text-sm font-semibold shadow-xl border border-copper/40 hover:bg-copperSoft transition cursor-pointer">
+          <span>Закрыть</span>
+          <i class="ph ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Рамка с увеличенным фото (клик по пустому месту вокруг закрывает просмотр) -->
+      <div id="lightboxFrame" onclick="event.stopPropagation()"
+        class="rounded-2xl sm:rounded-3xl overflow-hidden bg-ink/40 border border-white/25 shadow-2xl max-w-full flex items-center justify-center cursor-default">
+        <img id="lightboxImg" src="" alt=""
+          onerror="this.onerror=null;this.src='https://placehold.co/1200x900/EFEAE2/2F483E?text=Emerald+Roksi+DSX';"
+          class="block max-w-full max-h-[calc(100svh-145px)] sm:max-h-[calc(100svh-155px)] w-auto h-auto object-contain select-none transition-opacity duration-200" />
+      </div>
+
+      <!-- Читаемая подпись к фото -->
+      <div id="lightboxCaption" onclick="event.stopPropagation()"
+        class="mt-2.5 px-4 py-2 rounded-2xl bg-ink/75 border border-white/15 text-cream text-xs sm:text-sm text-center max-w-3xl leading-relaxed cursor-default"></div>
+    </div>
+  </div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/utils.js"></script>
+  <script defer src="js/map.js"></script>
+  <script defer src="js/pages.js"></script>
+  <script defer src="js/modals.js"></script>
+  <script defer src="js/admin.js"></script>
+  <script defer src="js/motion.js"></script>
+  <script defer src="js/preloader.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

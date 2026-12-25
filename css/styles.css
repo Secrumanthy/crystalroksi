@@ -1,0 +1,451 @@
+:root {
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; }
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background-color: #F7F4EF;
+  color: #1C1B1A;
+  font-family: 'Manrope', system-ui, sans-serif;
+  margin: 0;
+  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Блокировка прокрутки: на <html>, иначе полоса прокрутки остаётся */
+html.is-loading,
+html.is-locked {
+  overflow: hidden;
+}
+.clip-x {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Защита от авто-зума полей ввода в Safari на iOS (включая Pro Max и альбомный режим) */
+@media (max-width: 767px) {
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+}
+
+/* Безопасные отступы для iPhone (Dynamic Island / вырез сверху и полоска Home снизу) */
+#cookieBanner {
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+#toastDock {
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+#imageLightbox {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-left: max(0.625rem, env(safe-area-inset-left));
+  padding-right: max(0.625rem, env(safe-area-inset-right));
+  touch-action: none;
+}
+footer {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Отключаем 3D-наклон, «залипающий» hover и лишние GPU-слои на сенсорных экранах (iOS/Android) */
+@media (hover: none), (pointer: coarse) {
+  .tilt-card {
+    transform-style: flat;
+    will-change: auto;
+  }
+  .tilt-card:hover {
+    transform: none;
+  }
+  .tilt-glare {
+    display: none;
+  }
+  .group:hover img {
+    transform: none !important;
+  }
+}
+
+/* Изоляция скролла внутри модалок и лайтбокса (важно для iOS Safari и Android) */
+#modalBackdrop,
+#modalBody,
+#imageLightbox {
+  overscroll-behavior: contain;
+}
+#modalBackdrop {
+  touch-action: none;
+}
+#modalBody {
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+/* Уважение системной настройки «Уменьшение движения» */
+@media (prefers-reduced-motion: reduce) {
+  .float-a,
+  .float-b {
+    animation: none !important;
+  }
+  .reveal,
+  .tagline-word {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+.font-mono-code {
+  font-family: 'Geist Mono', monospace;
+}
+
+.paper-grain {
+  background-image: radial-gradient(rgba(47, 72, 62, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Умная фиксированная шапка (без opacity, чтобы backdrop-filter не мигал при появлении) */
+#siteHeader {
+  transition: transform 0.45s var(--ease-editorial);
+  will-change: transform;
+}
+#siteHeader.is-hidden {
+  transform: translate3d(0, calc(-100% - 120px), 0);
+}
+
+/* Оптимизация ПК и ноутбуков: для ~30 обычных карточек на однотонном кремовом фоне
+   используем лёгкую полупрозрачную подложку без тяжёлого GPU-размытия */
+.liquid-glass {
+  background: rgba(253, 251, 247, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 16px 36px -16px rgba(28, 27, 26, 0.12),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Настоящее оптическое стекло оставляем там, где оно реально размывает контент под собой */
+#siteHeader .liquid-glass,
+#cookieBanner,
+#worldMapTooltip {
+  background: rgba(253, 251, 247, 0.62);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  box-shadow:
+    0 18px 40px -16px rgba(28, 27, 26, 0.14),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.55);
+}
+
+.photo-pill-glass {
+  background: rgba(253, 251, 247, 0.68);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+/* Жидкое стекло (Hero-карточка) — глубокая оптическая размытость поверх букв EMERALD */
+.hero-liquid-glass {
+  background: rgba(247, 244, 239, 0.24);
+  backdrop-filter: blur(32px) saturate(150%);
+  -webkit-backdrop-filter: blur(32px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 24px 54px -20px rgba(28, 27, 26, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* Тёмное стекло для бейджа Best in Show и подписей поверх фото */
+.liquid-glass-dark {
+  background: rgba(28, 27, 26, 0.62);
+  backdrop-filter: blur(16px) saturate(155%);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 18px 38px -12px rgba(28, 27, 26, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Дополнительное облегчение радиуса размытия на смартфонах (<768px) */
+@media (max-width: 767px) {
+  #siteHeader .liquid-glass,
+  #cookieBanner {
+    background: rgba(253, 251, 247, 0.72);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+  .hero-liquid-glass {
+    background: rgba(247, 244, 239, 0.34);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+  .liquid-glass-dark {
+    background: rgba(28, 27, 26, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .photo-pill-glass {
+    background: rgba(253, 251, 247, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  #modalBackdrop,
+  #imageLightbox {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+}
+
+/* Лёгкие декоративные свечения на фоне Hero (radial-gradient вместо тяжёлого filter: blur(85px)) */
+.ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 0;
+}
+.ambient-orb-copper {
+  background: radial-gradient(circle, rgba(168, 100, 59, 0.24) 0%, rgba(168, 100, 59, 0.09) 42%, rgba(168, 100, 59, 0) 72%);
+}
+.ambient-orb-emerald {
+  background: radial-gradient(circle, rgba(47, 72, 62, 0.19) 0%, rgba(47, 72, 62, 0.07) 44%, rgba(47, 72, 62, 0) 72%);
+}
+
+/* Плавное покачивание мини-карточки и бейджа */
+@keyframes floatA {
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+@keyframes floatB {
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50% { transform: translate3d(0, 8px, 0); }
+}
+.float-a { animation: floatA 6s var(--ease-editorial) infinite; }
+.float-b { animation: floatB 7s var(--ease-editorial) infinite; }
+
+/* Плавный аккордеон FAQ */
+.faq-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.38s var(--ease-editorial), opacity 0.3s ease;
+  opacity: 0;
+}
+.faq-answer-inner {
+  overflow: hidden;
+}
+.faq-item.is-open .faq-answer {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.faq-icon {
+  transition: transform 0.32s var(--ease-editorial);
+}
+.faq-item.is-open .faq-icon {
+  transform: rotate(45deg);
+}
+
+/* Плавное раскрытие полного рассказа заводчика в «Выставки и пресса» */
+.story-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.42s var(--ease-editorial), opacity 0.32s ease;
+  opacity: 0;
+}
+.story-panel-inner {
+  overflow: hidden;
+}
+.show-card.is-open .story-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.show-card .story-chevron {
+  transition: transform 0.32s var(--ease-editorial);
+}
+.show-card.is-open .story-chevron {
+  transform: rotate(180deg);
+}
+
+/* Плавная смена контента в «4 типа покрова» и «Выставки и пресса» */
+.smooth-swap {
+  transition: opacity 0.22s ease, transform 0.28s var(--ease-editorial);
+}
+.smooth-swap.is-swapping {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* 3D-наклон карточек (активируется только на ПК с мышью) */
+.tilt-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.45s var(--ease-editorial), box-shadow 0.45s var(--ease-editorial);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tilt-card:hover {
+    will-change: transform;
+  }
+}
+.tilt-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    420px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.5),
+    transparent 65%
+  );
+  z-index: 15;
+}
+.tilt-card:hover .tilt-glare {
+  opacity: 1;
+}
+
+/* Появление секций при скролле */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 0.65s var(--ease-editorial), transform 0.65s var(--ease-editorial);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Пословное проявление слогана */
+.tagline-word {
+  display: inline-block;
+  margin-right: 0.26em;
+  opacity: 0.24;
+  transform: translate3d(0, 6px, 0);
+  transition: opacity 0.5s var(--ease-editorial), transform 0.5s var(--ease-editorial);
+}
+.tagline-word.is-lit {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Плавный переход между страницами */
+@keyframes viewFadeIn {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.view-transition {
+  animation: viewFadeIn 0.42s var(--ease-editorial) forwards;
+}
+
+/* Увеличение фотографий по клику (лайтбокс) */
+.zoomable-photo {
+  cursor: zoom-in;
+}
+.zoomable-photo:focus-visible {
+  outline: 3px solid #A8643B;
+  outline-offset: -3px;
+}
+@keyframes lightboxZoomIn {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+.lightbox-panel {
+  animation: lightboxZoomIn 0.28s var(--ease-editorial) forwards;
+}
+
+/* ===================================================================== */
+/* ПРЕЛОАДЕР EMERALD ROKSI (АПЕРТУРНОЕ РАСКРЫТИЕ, СКОРОСТЬ 1X)           */
+/* ===================================================================== */
+.er-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: progress;
+  background: transparent;
+}
+.er-preloader.is-done {
+  display: none;
+  pointer-events: none;
+}
+.er-preloader__curtain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.er-preloader__stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+.er-preloader__lockup {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: clamp(0.65rem, 2.4vw, 2.1rem);
+  opacity: 0;
+  transform: none;
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+.er-preloader__word {
+  display: inline-block;
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  font-size: clamp(2.15rem, 8.4vw, 6.85rem);
+  line-height: 0.92;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: #F7F4EF;
+  white-space: nowrap;
+  will-change: transform, opacity, color;
+  text-shadow: 0 2px 24px rgba(18, 30, 25, 0.2);
+}
+.er-preloader__word--left {
+  transform-origin: left center;
+}
+.er-preloader__word--right {
+  transform-origin: right center;
+}
+.er-preloader__progress {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + clamp(2.4rem, 7vw, 5rem));
+  width: min(220px, 50vw);
+  height: 2px;
+  margin-left: calc(min(220px, 50vw) / -2);
+  background: rgba(243, 230, 220, 0.16);
+  transition: opacity 0.35s ease;
+}
+.er-preloader__progress span {
+  display: block;
+  height: 100%;
+  background: #A8643B;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s ease;
+}
+.er-preloader__progress.is-hidden {
+  opacity: 0;
+}
+@media (max-width: 440px) {
+  .er-preloader__word {
+    font-size: clamp(1.85rem, 9vw, 2.4rem);
+    letter-spacing: 0.035em;
+  }
+  .er-preloader__lockup {
+    gap: 0.55rem;
+  }
+}
