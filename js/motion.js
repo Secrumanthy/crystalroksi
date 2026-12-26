@@ -253,7 +253,9 @@ document.addEventListener('click', (e) => {
   const zoomImg = e.target.closest('img.zoomable-photo');
   if (zoomImg) {
     e.stopPropagation();
-    openImageLightbox(zoomImg.dataset.zoomSrc || zoomImg.src, zoomImg.dataset.zoomCaption || zoomImg.alt || '');
+    // Если на странице вместо фото стоит замена, большую версию не запрашиваем
+    const brokenzoomImg = zoomImg.src.includes('placehold.co');
+    openImageLightbox(brokenzoomImg ? zoomImg.src : (zoomImg.dataset.zoomSrc || zoomImg.src), zoomImg.dataset.zoomCaption || zoomImg.alt || '', zoomImg.src);
     return;
   }
 
@@ -282,7 +284,9 @@ document.addEventListener('keydown', (e) => {
   } else if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.matches('img.zoomable-photo')) {
     e.preventDefault();
     const img = document.activeElement;
-    openImageLightbox(img.dataset.zoomSrc || img.src, img.dataset.zoomCaption || img.alt || '');
+    // Если на странице вместо фото стоит замена, большую версию не запрашиваем
+    const brokenimg = img.src.includes('placehold.co');
+    openImageLightbox(brokenimg ? img.src : (img.dataset.zoomSrc || img.src), img.dataset.zoomCaption || img.alt || '', img.src);
   }
 });
 

@@ -195,22 +195,22 @@ function syncBodyScrollLock() {
   document.documentElement.classList.toggle('is-locked', Boolean(modalOpen || lightboxOpen || preloaderOpen));
 }
 
-function openImageLightbox(src, caption = '') {
+function openImageLightbox(src, caption = '', preview = '') {
   const lb = document.getElementById('imageLightbox');
   const img = document.getElementById('lightboxImg');
   const cap = document.getElementById('lightboxCaption');
   if (!lb || !img || !cap) return;
 
-  const nextSrc = upgradePhotoForZoom(src);
-  if (img.dataset.currentSrc !== nextSrc) {
-    img.style.opacity = '0';
-    img.removeAttribute('src');
-    img.onload = () => { img.style.opacity = '1'; };
-    img.src = nextSrc;
-    img.dataset.currentSrc = nextSrc;
-    if (img.complete && img.naturalWidth > 0) img.style.opacity = '1';
-  } else {
-    img.style.opacity = '1';
+  const full = upgradePhotoForZoom(src);
+  img.dataset.currentSrc = full;
+  img.style.opacity = '1';
+  // Сразу показываем то фото, что уже загружено на странице
+  img.src = preview || full;
+  // Крупную версию подставляем, только когда она скачалась. Если не скачается, остаётся обычная
+  if (preview && preview !== full) {
+    const big = new Image();
+    big.onload = () => { if (img.dataset.currentSrc === full) img.src = full; };
+    big.src = full;
   }
   img.alt = caption || 'Увеличенное фото';
 
