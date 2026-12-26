@@ -2,35 +2,35 @@
 // ПОДБОРКА ФОТОГРАФИЙ СФИНКСОВ И ТИПОВ ПОКРОВА (PEXELS CDN)
 // =========================================================================
 const SPHYNX_PHOTOS = {
-  heroMain: 'https://images.pexels.com/photos/7085477/pexels-photo-7085477.jpeg?auto=compress&cs=tinysrgb&w=1000',
-  heroFloat: 'https://images.pexels.com/photos/3218843/pexels-photo-3218843.jpeg?auto=compress&cs=tinysrgb&w=700',
+  heroMain: 'assets/img/pexels-7085477.jpg',
+  heroFloat: 'assets/img/pexels-3218843.jpg',
 
   // Карточки блока «О породе» (горизонтальные 3:2 кадры с чистым светом и акцентом на сюжет каждой карточки)
-  breedEyes: 'https://images.pexels.com/photos/34574282/pexels-photo-34574282.jpeg?auto=compress&cs=tinysrgb&w=1000',
-  breedBlanket: 'https://images.pexels.com/photos/35537068/pexels-photo-35537068.jpeg?auto=compress&cs=tinysrgb&w=1000',
-  breedPlayful: 'https://images.pexels.com/photos/33000548/pexels-photo-33000548.jpeg?auto=compress&cs=tinysrgb&w=1000',
-  breedCompany: 'https://images.pexels.com/photos/17685048/pexels-photo-17685048.jpeg?auto=compress&cs=tinysrgb&w=1000',
+  breedEyes: 'assets/img/pexels-34574282.jpg',
+  breedBlanket: 'assets/img/pexels-35537068.jpg',
+  breedPlayful: 'assets/img/pexels-33000548.jpg',
+  breedCompany: 'assets/img/pexels-17685048.jpg',
 
   // 4 типа покрова
-  coatNaked: 'https://images.pexels.com/photos/3218840/pexels-photo-3218840.jpeg?auto=compress&cs=tinysrgb&w=1000',
-  coatVelour: 'https://images.pexels.com/photos/6218986/pexels-photo-6218986.jpeg?auto=compress&cs=tinysrgb&w=1000',
-  coatFlock: 'https://images.pexels.com/photos/8079455/pexels-photo-8079455.jpeg?auto=compress&cs=tinysrgb&w=1000',
-  coatBrush: 'https://images.pexels.com/photos/13712941/pexels-photo-13712941.jpeg?auto=compress&cs=tinysrgb&w=1000',
+  coatNaked: 'assets/img/pexels-3218840.jpg',
+  coatVelour: 'assets/img/pexels-6218986.jpg',
+  coatFlock: 'assets/img/pexels-8079455.jpg',
+  coatBrush: 'assets/img/pexels-13712941.jpg',
 
   // Котята, производители, ветераны и видео
-  kitten1: 'https://images.pexels.com/photos/3218843/pexels-photo-3218843.jpeg?auto=compress&cs=tinysrgb&w=900',
-  kitten2: 'https://images.pexels.com/photos/6218986/pexels-photo-6218986.jpeg?auto=compress&cs=tinysrgb&w=900',
-  kitten3: 'https://images.pexels.com/photos/3210053/pexels-photo-3210053.jpeg?auto=compress&cs=tinysrgb&w=900',
+  kitten1: 'assets/img/pexels-3218843.jpg',
+  kitten2: 'assets/img/pexels-6218986.jpg',
+  kitten3: 'assets/img/pexels-3210053.jpg',
 
-  breederKukla: 'https://images.pexels.com/photos/9313904/pexels-photo-9313904.jpeg?auto=compress&cs=tinysrgb&w=900',
-  breederTsar: 'https://images.pexels.com/photos/7085478/pexels-photo-7085478.jpeg?auto=compress&cs=tinysrgb&w=900',
-  breederGotika: 'https://images.pexels.com/photos/3472158/pexels-photo-3472158.jpeg?auto=compress&cs=tinysrgb&w=900',
-  breederDaryana: 'https://images.pexels.com/photos/9973270/pexels-photo-9973270.jpeg?auto=compress&cs=tinysrgb&w=900',
+  breederKukla: 'assets/img/pexels-9313904.jpg',
+  breederTsar: 'assets/img/pexels-7085478.jpg',
+  breederGotika: 'assets/img/pexels-3472158.jpg',
+  breederDaryana: 'assets/img/pexels-9973270.jpg',
 
-  retiredEtalon: 'https://images.pexels.com/photos/10326363/pexels-photo-10326363.jpeg?auto=compress&cs=tinysrgb&w=900',
-  retiredEseniya: 'https://images.pexels.com/photos/3224677/pexels-photo-3224677.jpeg?auto=compress&cs=tinysrgb&w=900',
-  retiredJuliana: 'https://images.pexels.com/photos/5372484/pexels-photo-5372484.jpeg?auto=compress&cs=tinysrgb&w=900',
-  retiredCordial: 'https://images.pexels.com/photos/7085477/pexels-photo-7085477.jpeg?auto=compress&cs=tinysrgb&w=900'
+  retiredEtalon: 'assets/img/pexels-10326363.jpg',
+  retiredEseniya: 'assets/img/pexels-3224677.jpg',
+  retiredJuliana: 'assets/img/pexels-5372484.jpg',
+  retiredCordial: 'assets/img/pexels-7085477.jpg'
 };
 
 // =========================================================================
