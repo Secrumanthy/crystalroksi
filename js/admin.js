@@ -1,143 +1,254 @@
 // =========================================================================
 // КАБИНЕТ ОКСАНЫ (АДМИНКА)
 // =========================================================================
+// =========================================================================
+// КАБИНЕТ ОКСАНЫ: один редактор для всех разделов
+// =========================================================================
+const STATUSES = ['Свободен', 'Резерв', 'Нашёл семью'];
+const F = (key, label, type = 'text', extra = {}) => ({ key, label, type, ...extra });
+
+const SECTIONS = {
+  kittens: { tab: 'Котята', icon: 'ph-paw-print', one: 'котёнка', title: i => i.name, sub: i => `${i.status} · ${i.dsx}`,
+    fields: [F('name', 'Кличка', 'text', { req: true }), F('photo', 'Фото', 'image'), F('status', 'Статус', 'select', { options: STATUSES }),
+      F('gender', 'Пол', 'select', { options: ['Кот (1.0)', 'Кошка (0.1)'] }), F('birthDate', 'Дата рождения'), F('dsx', 'Код окраса DSX'),
+      F('colorPlain', 'Окрас словами'), F('coat', 'Тип покрова', 'select', { options: ['Голый', 'Велюр', 'Флок', 'Браш'] }),
+      F('mother', 'Мама'), F('father', 'Папа'), F('note', 'Описание', 'area')] },
+  breeders: { tab: 'Производители', icon: 'ph-cat', one: 'производителя', title: i => i.name, sub: i => i.dsx,
+    fields: [F('name', 'Кличка', 'text', { req: true }), F('photo', 'Фото', 'image'), F('role', 'Роль (кот или кошка)'), F('dsx', 'Код окраса DSX'),
+      F('birth', 'Дата рождения'), F('parents', 'Линия, родители'), F('titles', 'Титулы', 'area')] },
+  retired: { tab: 'На отдыхе', icon: 'ph-heart', one: 'животное', title: i => i.name, sub: i => i.dsx,
+    fields: [F('name', 'Кличка', 'text', { req: true }), F('photo', 'Фото', 'image'), F('dsx', 'Код окраса DSX'), F('achievements', 'Достижения', 'area')] },
+  archive: { tab: 'Выпускники', icon: 'ph-house-line', one: 'выпускника', title: i => i.name, sub: i => `${i.date} · ${i.city}`,
+    fields: [F('name', 'Кличка', 'text', { req: true }), F('date', 'Дата рождения (с годом)', 'text', { req: true }), F('color', 'Окрас'),
+      F('city', 'Город'), F('mother', 'Мама'), F('father', 'Папа')] },
+  shows: { tab: 'Новости и выставки', icon: 'ph-trophy', one: 'запись', title: i => i.title, sub: i => i.date,
+    fields: [F('title', 'Заголовок', 'text', { req: true }), F('date', 'Дата', 'text', { req: true }), F('city', 'Город'),
+      F('group', 'Вкладка', 'select', { options: ['2027', '2026', '2025', '2024', '2023', 'press'], names: { press: 'Журнал / пресса' } }),
+      F('photo', 'Фото', 'image'), F('results', 'Коротко о главном', 'area', { req: true }), F('judges', 'Судьи или организатор'),
+      F('story', 'Подробный рассказ (абзацы через пустую строку)', 'paragraphs')] },
+  videos: { tab: 'Видео', icon: 'ph-video', one: 'видео', title: i => i.title, sub: i => i.url ? i.date : 'ссылка не добавлена',
+    fields: [F('title', 'Название', 'text', { req: true }), F('url', 'Ссылка из VK Видео или Rutube', 'url', { req: true }),
+      F('photo', 'Обложка', 'image'), F('date', 'Дата'), F('duration', 'Длительность'), F('desc', 'Описание', 'area')] },
+  reviews: { tab: 'Отзывы', icon: 'ph-chat-circle', one: 'отзыв', title: i => `${i.petName} · ${i.owner}`, sub: i => i.city,
+    fields: [F('petName', 'Кличка питомца', 'text', { req: true }), F('owner', 'Кто написал'), F('photo', 'Фото', 'image'), F('city', 'Город'),
+      F('year', 'Подпись (например: Выпускник 2026)'), F('coat', 'Окрас'), F('text', 'Текст отзыва', 'area', { req: true })] },
+  faq: { tab: 'Вопросы', icon: 'ph-question', one: 'вопрос', atEnd: true, title: i => i.q, sub: i => i.a,
+    fields: [F('q', 'Вопрос', 'text', { req: true }), F('a', 'Ответ', 'area', { req: true })] }
+};
+
+const SETTINGS_FIELDS = [
+  F('welcomeText', 'Приветствие на главном экране', 'area', { req: true }), F('heroPhoto', 'Главное фото', 'image'),
+  F('breeder', 'Имя заводчика', 'text', { req: true }), F('portraitPhoto', 'Портрет заводчика', 'image'), F('quote', 'Цитата «От заводчика»', 'area'),
+  F('tagline', 'Крупная фраза о породе', 'area'), F('certPhoto', 'Скан сертификата WCF', 'image'),
+  F('phone', 'Телефон', 'text', { req: true }), F('telegram', 'Telegram (@ник или телефон)'), F('email', 'Почта'), F('city', 'Адрес'), F('club', 'Клуб')
+];
+
+let pendingImages = {};
+let editorDirty = false;
+let adminFilter = '';
+
 function switchAdminTab(tab) {
   state.adminTab = tab;
-  document.querySelectorAll('.adm-tab').forEach(el => {
-    el.className = 'adm-tab p-4 rounded-2xl text-left border transition liquid-glass text-ink hover:border-copper/40';
-  });
-  const map = { kittens: 'admTabKittens', shows: 'admTabShows', contacts: 'admTabContacts' };
-  const active = document.getElementById(map[tab]);
-  if (active) active.className = 'adm-tab p-4 rounded-2xl text-left border transition bg-emeraldDeep text-cream border-copper/50 shadow-md';
+  adminFilter = '';
   renderAdmin();
 }
 
 function renderAdmin() {
   syncContactsAndBadges();
   const main = document.getElementById('adminMain');
-  if (!main) return;
+  const tabs = document.getElementById('adminTabs');
+  if (!main || !tabs) return;
+  const all = [...Object.entries(SECTIONS), ['texts', { tab: 'Тексты и фото', icon: 'ph-pencil-simple' }]];
+  tabs.innerHTML = all.map(([id, s]) => `
+    <button type="button" onclick="switchAdminTab('${id}')"
+      class="p-4 rounded-2xl text-left border font-bold text-sm ${state.adminTab === id ? 'bg-emeraldDeep text-cream border-copper/50' : 'bg-surface text-ink border-ink/10'}">
+      <i class="ph ${s.icon} text-2xl mb-1 block"></i>${s.tab}
+    </button>`).join('');
 
-  if (state.adminTab === 'kittens') {
-    const list = state.kittens.filter(k => k.status !== 'Нашёл семью');
+  if (state.adminTab === 'texts') {
+    pendingImages = {};
     main.innerHTML = `
-      <div class="view-transition space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-2xl font-bold text-ink">Котята на витрине</h2>
-            <p class="text-sm text-muted">Нажмите «🏠 Нашёл дом», чтобы автоматически перенести выпускника в Архив.</p>
-          </div>
-          <button onclick="openAddKittenModal()" class="px-5 py-3 rounded-2xl bg-emeraldDeep text-cream text-sm font-bold hover:bg-emeraldHover border border-copper/40 transition shadow-md self-start inline-flex items-center gap-2">
-            <i class="ph ph-plus-circle text-copperSoft text-lg"></i>
-            <span>Добавить котёнка</span>
-          </button>
-        </div>
-
-        ${list.length === 0 ? `
-          <div class="liquid-glass rounded-3xl p-10 text-center">
-            <div class="text-xl font-bold text-ink">Все котята нашли семьи</div>
-            <p class="text-sm text-muted mt-1.5">На витрине сейчас автоматически показывается карточка «Лист ожидания». Добавьте нового котёнка, когда родится помёт.</p>
-          </div>
-        ` : `
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${list.map(k => `
-              <div class="liquid-glass rounded-3xl p-5 flex flex-col justify-between gap-4">
-                <div class="flex gap-4 items-start">
-                  <div class="w-20 h-20 rounded-2xl overflow-hidden bg-sand shrink-0">${safeImg(k.photo, k.name, 'w-full h-full object-cover', { caption: k.name })}</div>
-                  <div class="min-w-0 flex-1">
-                    <div class="font-mono-code text-xs text-copper font-semibold">${escapeHtml(k.dsx)} · ${escapeHtml(k.coat)}</div>
-                    <div class="text-lg font-bold text-ink truncate">${escapeHtml(k.name)}</div>
-                    <div class="text-xs text-muted">${escapeHtml(k.gender)} · Д.р. ${escapeHtml(k.birthDate)}</div>
-                  </div>
-                </div>
-                <div class="grid grid-cols-3 gap-2 pt-3 border-t border-ink/10">
-                  <button onclick="changeStatus('${escapeHtml(k.id)}', 'Свободен')" class="py-2.5 rounded-xl text-xs font-bold border ${k.status === 'Свободен' ? 'bg-emeraldDeep text-cream border-emeraldDeep' : 'bg-surface text-ink border-ink/15'}">Свободен</button>
-                  <button onclick="changeStatus('${escapeHtml(k.id)}', 'Резерв')" class="py-2.5 rounded-xl text-xs font-bold border ${k.status === 'Резерв' ? 'bg-copper text-white border-copper' : 'bg-surface text-ink border-ink/15'}">Резерв</button>
-                  <button onclick="openGraduateDialog('${escapeHtml(k.id)}')" class="py-2.5 rounded-xl text-xs font-bold border border-ink/15 bg-sand text-ink hover:bg-ink hover:text-cream transition">🏠 Нашёл дом</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        `}
-      </div>
-    `;
-  } else if (state.adminTab === 'shows') {
-    main.innerHTML = `
-      <div class="view-transition space-y-6">
-        <div class="liquid-glass rounded-3xl p-6 sm:p-8 space-y-5">
-          <div>
-            <h2 class="text-2xl font-bold text-ink">Добавить выставку или новость</h2>
-            <p class="text-sm text-muted">Запись сразу появится в разделе «Выставки и пресса» на главной странице.</p>
-          </div>
-          <form onsubmit="submitNewShow(event)" class="space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input id="inShowDate" required type="text" placeholder="Дата (напр.: 18 ноября 2026)" class="px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm" />
-              <input id="inShowCity" required type="text" value="г. Калининград" class="px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm" />
-              <select id="inShowGroup" class="px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm">
-                <option value="2026">Раздел: 2026 год</option>
-                <option value="2025">Раздел: 2025 год</option>
-                <option value="2024">Раздел: 2024 год</option>
-                <option value="2023">Раздел: 2023 год</option>
-                <option value="press">Раздел: Журнал / Пресса</option>
-              </select>
-            </div>
-            <input id="inShowTitle" required type="text" placeholder="Название выставки или публикации" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm" />
-            <textarea id="inShowRes" required rows="2" placeholder="Результаты и награды..." class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm"></textarea>
-            <button type="submit" class="px-6 py-3 rounded-2xl bg-emeraldDeep text-cream text-sm font-bold hover:bg-emeraldHover border border-copper/40 transition">Опубликовать запись</button>
-          </form>
-        </div>
-
-        <div class="space-y-3">
-          <h3 class="text-lg font-bold text-ink">Опубликованные записи (${state.shows.length})</h3>
-          ${state.shows.map(s => `
-            <div class="liquid-glass rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="font-mono-code text-xs text-copper font-semibold">${escapeHtml(s.date)} · ${escapeHtml(s.city)}</div>
-                <div class="font-bold text-ink mt-0.5">${escapeHtml(s.title)}</div>
-                <p class="text-xs text-muted mt-1 line-clamp-2">${escapeHtml(s.results)}</p>
-              </div>
-              <span class="self-start sm:self-center shrink-0 px-3 py-1 rounded-full bg-sand text-xs font-mono-code text-emeraldDeep">${escapeHtml(s.group === 'press' ? 'Пресса' : s.group)}</span>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    `;
-  } else {
-    main.innerHTML = `
-      <div class="view-transition liquid-glass rounded-3xl p-6 sm:p-8 space-y-5">
-        <div>
-          <h2 class="text-2xl font-bold text-ink">Контакты и приветствие</h2>
-          <p class="text-sm text-muted">Изменения сразу применяются на всех страницах сайта, включая кнопки звонка, WhatsApp и Telegram.</p>
-        </div>
-        <form onsubmit="submitSettings(event)" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-muted mb-1">Телефон</label>
-              <input id="cfgPhone" required type="text" value="${escapeHtml(state.settings.phone)}" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-muted mb-1">Telegram (@ник или телефон)</label>
-              <input id="cfgTelegram" type="text" value="${escapeHtml(state.settings.telegram || '')}" placeholder="@emeraldroksi или +7909..." class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-muted mb-1">Электронная почта</label>
-              <input id="cfgEmail" required type="email" value="${escapeHtml(state.settings.email)}" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Приветственный текст на главном экране</label>
-            <textarea id="cfgWelcome" required rows="3" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm">${escapeHtml(state.settings.welcomeText)}</textarea>
-          </div>
-          <button type="submit" class="px-6 py-3 rounded-2xl bg-emeraldDeep text-cream text-sm font-bold hover:bg-emeraldHover border border-copper/40 transition">Сохранить изменения</button>
-        </form>
-      </div>
-    `;
+      <form onsubmit="saveSettings(event)" class="liquid-glass rounded-3xl p-5 sm:p-8 space-y-4">
+        <h2 class="text-2xl font-bold text-ink">Тексты и фото сайта</h2>
+        ${SETTINGS_FIELDS.map(f => fieldMarkup(f, state.settings[f.key])).join('')}
+        <button type="submit" class="w-full py-4 rounded-2xl bg-emeraldDeep text-cream font-bold">Сохранить</button>
+      </form>`;
+    return;
   }
+
+  const sec = SECTIONS[state.adminTab];
+  main.innerHTML = `
+    <button type="button" onclick="openEditor('${state.adminTab}')" class="w-full py-4 rounded-2xl bg-emeraldDeep text-cream font-bold mb-3">
+      <i class="ph ph-plus-circle"></i> Добавить ${sec.one}
+    </button>
+    <input type="search" placeholder="Найти в списке..." oninput="adminFilter = this.value; renderAdminList()"
+      class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm mb-3" />
+    <div id="adminList" class="space-y-3"></div>`;
+  renderAdminList();
+}
+
+function renderAdminList() {
+  const key = state.adminTab;
+  const sec = SECTIONS[key];
+  const box = document.getElementById('adminList');
+  if (!box) return;
+  const q = normalizeSearchText(adminFilter.trim());
+  const items = state[key].filter(i => !q || normalizeSearchText(`${sec.title(i)} ${sec.sub(i)}`).includes(q));
+  box.innerHTML = items.map(i => `
+    <div class="bg-surface rounded-2xl p-4 border border-ink/10 flex flex-col sm:flex-row sm:items-center gap-3">
+      ${i.photo ? `<img src="${escapeHtml(i.photo)}" alt="" loading="lazy" class="w-16 h-16 rounded-xl object-cover shrink-0" />` : ''}
+      <div class="min-w-0 flex-1">
+        <div class="font-bold text-ink">${escapeHtml(sec.title(i))}</div>
+        <div class="text-xs text-muted truncate">${escapeHtml(sec.sub(i))}</div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        ${key === 'kittens' && i.status !== 'Нашёл семью' ? `<button type="button" onclick="openGraduateDialog('${escapeHtml(i.id)}')" class="px-4 py-3 rounded-xl bg-copperSoft text-copper text-sm font-bold">Нашёл дом</button>` : ''}
+        <button type="button" onclick="openEditor('${key}', '${escapeHtml(i.id)}')" class="px-4 py-3 rounded-xl bg-sand text-ink text-sm font-bold">Изменить</button>
+        <button type="button" onclick="deleteItem('${key}', '${escapeHtml(i.id)}')" class="px-4 py-3 rounded-xl border border-ink/15 text-sm font-bold text-copper">Удалить</button>
+      </div>
+    </div>`).join('') || '<p class="text-center text-sm text-muted py-6">Здесь пока ничего нет.</p>';
+}
+
+function fieldMarkup(f, value) {
+  const cls = 'w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm';
+  const req = f.req ? 'required' : '';
+  const label = `<span class="block text-xs font-semibold text-muted mb-1">${f.label}${f.req ? ' *' : ''}</span>`;
+  if (f.type === 'image') {
+    return `<div>${label}
+      <img id="prev_${f.key}" src="${escapeHtml(value || '')}" alt="" class="${value ? '' : 'hidden'} w-32 h-32 object-cover rounded-xl mb-2" />
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="file" accept="image/*" onchange="pickImage(this, '${f.key}')" class="text-sm max-w-full" />
+        <button type="button" onclick="removeImage('${f.key}')" class="text-xs underline text-copper">Убрать фото</button>
+      </div></div>`;
+  }
+  if (f.type === 'select') {
+    const opts = value && !f.options.includes(value) ? [value, ...f.options] : f.options;
+    return `<label class="block">${label}<select name="${f.key}" class="${cls}">${opts.map(o =>
+      `<option value="${escapeHtml(o)}" ${o === value ? 'selected' : ''}>${escapeHtml((f.names && f.names[o]) || o)}</option>`).join('')}</select></label>`;
+  }
+  if (f.type === 'area' || f.type === 'paragraphs') {
+    const text = Array.isArray(value) ? value.join('\n\n') : (value || '');
+    return `<label class="block">${label}<textarea name="${f.key}" rows="${f.type === 'paragraphs' ? 8 : 3}" ${req} class="${cls}">${escapeHtml(text)}</textarea></label>`;
+  }
+  return `<label class="block">${label}<input name="${f.key}" type="${f.type}" value="${escapeHtml(value || '')}" ${req} class="${cls}" /></label>`;
+}
+
+// Фото с телефона весит несколько мегабайт, поэтому уменьшаем до 1600 px
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k);
+      c.height = Math.round(img.naturalHeight * k);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.84));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    img.src = url;
+  });
+}
+
+let imageJobs = [];
+function pickImage(input, key) {
+  const file = input.files[0];
+  if (!file) return;
+  editorDirty = true;
+  imageJobs.push(compressImage(file).then(data => {
+    pendingImages[key] = data;
+    const prev = document.getElementById('prev_' + key);
+    if (prev) { prev.src = data; prev.classList.remove('hidden'); }
+  }).catch(() => {
+    input.value = '';
+    showToast('Это фото открыть не получилось. Сохраните его в JPG и попробуйте снова.');
+  }));
+}
+
+function removeImage(key) {
+  editorDirty = true;
+  pendingImages[key] = '';
+  const prev = document.getElementById('prev_' + key);
+  if (prev) prev.classList.add('hidden');
+}
+
+async function readForm(form, fields) {
+  await Promise.all(imageJobs);
+  imageJobs = [];
+  const out = {};
+  fields.forEach(f => {
+    if (f.type === 'image') {
+      if (f.key in pendingImages) out[f.key] = pendingImages[f.key];
+      return;
+    }
+    const v = (form.elements[f.key].value || '').trim();
+    out[f.key] = f.type === 'paragraphs' ? v.split(/\n\s*\n/).filter(Boolean) : v;
+  });
+  return out;
+}
+
+function openEditor(key, id) {
+  const sec = SECTIONS[key];
+  const item = state[key].find(x => x.id === id) || {};
+  pendingImages = {};
+  imageJobs = [];
+  document.getElementById('modalBody').innerHTML = `
+    <button type="button" onclick="requestCloseModal()" aria-label="Закрыть" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-sand text-ink flex items-center justify-center"><i class="ph ph-x"></i></button>
+    <h3 class="text-2xl font-bold text-ink mb-4 pr-10">${id ? 'Изменить' : 'Добавить'} ${sec.one}</h3>
+    <form onsubmit="saveItem(event, '${key}', '${escapeHtml(id || '')}')" oninput="editorDirty = true" class="space-y-3">
+      ${sec.fields.map(f => fieldMarkup(f, item[f.key])).join('')}
+      <button type="submit" class="w-full py-4 rounded-2xl bg-emeraldDeep text-cream font-bold">Сохранить</button>
+    </form>`;
+  editorDirty = false;
+  showModal();
+  document.getElementById('modalBody').scrollTop = 0;
+}
+
+function requestCloseModal() {
+  if (editorDirty && !confirm('Закрыть без сохранения?')) return;
+  closeModal();
+}
+
+async function saveItem(e, key, id) {
+  e.preventDefault();
+  const sec = SECTIONS[key];
+  const data = await readForm(e.target, sec.fields);
+  if (key === 'videos' && !/^https?:\/\//i.test(data.url)) return showToast('Ссылка должна начинаться с https://');
+  if (key === 'archive') data.year = (data.date.match(/\d{4}/) || [''])[0];
+  const item = state[key].find(x => x.id === id);
+  if (item) Object.assign(item, data);
+  else state[key][sec.atEnd ? 'push' : 'unshift']({ id: newId(), ...data });
+  if (key === 'shows') state.activeTimelineYear = data.group;
+  closeModal();
+  renderAdmin();
+  if (await saveDemoData()) showToast('Сохранено');
+}
+
+async function deleteItem(key, id) {
+  const item = state[key].find(x => x.id === id);
+  if (!item || !confirm(`Удалить «${SECTIONS[key].title(item)}»? Вернуть будет нельзя.`)) return;
+  state[key] = state[key].filter(x => x.id !== id);
+  renderAdmin();
+  if (await saveDemoData()) showToast('Удалено');
+}
+
+async function saveSettings(e) {
+  e.preventDefault();
+  Object.assign(state.settings, await readForm(e.target, SETTINGS_FIELDS));
+  renderAdmin();
+  if (await saveDemoData()) showToast('Сохранено');
 }
 
 function changeStatus(id, st) {
   const k = state.kittens.find(x => x.id === id);
   if (!k) return;
   k.status = st;
+  saveDemoData();
   renderAdmin();
   showToast(`Статус «${k.name}» изменён на «${st}»`);
 }
@@ -173,96 +284,8 @@ function confirmGraduate(e, id) {
     name: k.name, date: k.birthDate, year,
     color: `${k.dsx} (${k.colorPlain})`, father: k.father, mother: k.mother, city
   });
+  saveDemoData();
   closeModal();
   renderAdmin();
   showToast(`«${k.name}» перенесён в Архив (${city})`);
-}
-
-function openAddKittenModal() {
-  document.getElementById('modalBody').innerHTML = `
-    <button onclick="closeModal()" aria-label="Закрыть" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-sand text-ink flex items-center justify-center"><i class="ph ph-x"></i></button>
-    <h3 class="text-2xl font-bold text-ink">Добавить нового котёнка</h3>
-    <form onsubmit="submitNewKitten(event)" class="mt-4 space-y-3">
-      <input id="nkName" required type="text" placeholder="Кличка котёнка" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm" />
-      <div class="grid grid-cols-2 gap-3">
-        <select id="nkGender" class="px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm">
-          <option value="Кот (1.0)">Кот (1.0)</option>
-          <option value="Кошка (0.1)">Кошка (0.1)</option>
-        </select>
-        <input id="nkBirth" required type="text" value="15.12.2026" class="px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm" />
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        <input id="nkDsx" required type="text" value="DSX 1.0 a" class="px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm" />
-        <input id="nkColor" required type="text" value="Голубой" class="px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm" />
-      </div>
-      <select id="nkCoat" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm">
-        <option value="Голый">Голый</option>
-        <option value="Велюр">Велюр</option>
-        <option value="Флок">Флок</option>
-        <option value="Браш">Браш</option>
-      </select>
-      <textarea id="nkNote" rows="2" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/20 text-sm">Очень ласковый и ручной малыш, приучен к лотку и когтеточке.</textarea>
-      <button type="submit" class="w-full py-3.5 rounded-2xl bg-emeraldDeep text-cream text-sm font-bold hover:bg-emeraldHover transition">
-        Опубликовать на сайте
-      </button>
-    </form>
-  `;
-  showModal();
-}
-
-function submitNewKitten(e) {
-  e.preventDefault();
-  const coat = document.getElementById('nkCoat').value;
-  const coatPhotoMap = {
-    'Голый': SPHYNX_PHOTOS.coatNaked,
-    'Велюр': SPHYNX_PHOTOS.coatVelour,
-    'Флок': SPHYNX_PHOTOS.coatFlock,
-    'Браш': SPHYNX_PHOTOS.coatBrush
-  };
-  const item = {
-    id: 'k' + Date.now(),
-    name: document.getElementById('nkName').value.trim(),
-    gender: document.getElementById('nkGender').value,
-    birthDate: document.getElementById('nkBirth').value.trim(),
-    dsx: document.getElementById('nkDsx').value.trim(),
-    colorPlain: document.getElementById('nkColor').value.trim(),
-    coat,
-    mother: 'Kukla NatalyDon (окрас n)',
-    father: 'Etalon Emerald Roksi (окрас a)',
-    status: 'Свободен',
-    photo: coatPhotoMap[coat] || SPHYNX_PHOTOS.kitten1,
-    note: document.getElementById('nkNote').value.trim()
-  };
-  state.kittens.unshift(item);
-  closeModal();
-  renderAdmin();
-  showToast(`Котёнок «${item.name}» добавлен на витрину!`);
-}
-
-function submitNewShow(e) {
-  e.preventDefault();
-  const group = document.getElementById('inShowGroup').value;
-  state.shows.unshift({
-    id: 's' + Date.now(),
-    group,
-    date: document.getElementById('inShowDate').value.trim(),
-    city: document.getElementById('inShowCity').value.trim(),
-    title: document.getElementById('inShowTitle').value.trim(),
-    judges: 'Экспертная комиссия выставки',
-    results: document.getElementById('inShowRes').value.trim()
-  });
-  state.activeTimelineYear = group;
-  e.target.reset();
-  renderAdmin();
-  showToast('Новость с выставки добавлена!');
-}
-
-function submitSettings(e) {
-  e.preventDefault();
-  state.settings.phone = document.getElementById('cfgPhone').value.trim();
-  state.settings.telegram = document.getElementById('cfgTelegram').value.trim();
-  state.settings.email = document.getElementById('cfgEmail').value.trim();
-  state.settings.welcomeText = document.getElementById('cfgWelcome').value.trim();
-  syncContactsAndBadges();
-  showToast('Контакты и приветствие обновлены!');
 }

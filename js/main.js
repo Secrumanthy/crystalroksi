@@ -3,8 +3,11 @@
 // =========================================================================
 clearTimeout(window.erFailsafe);
 window.erFailsafe = setTimeout(finishSitePreloader, 15000);
-navigate('home');
-runSitePreloader(false);
+history.scrollRestoration = 'manual';
+loadDemoData().finally(() => {
+  showPage(pageFromHash());
+  runSitePreloader(false);
+});
 
 function onWindowFullyLoaded() {
   measureProtoBarHeight();

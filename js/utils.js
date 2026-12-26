@@ -1,4 +1,100 @@
 // =========================================================================
+// ДЕМО: изменения из кабинета хранятся только в этом браузере (IndexedDB)
+// =========================================================================
+const DEMO_KEY = 'emerald_roksi_demo_v1';
+const DEMO_FIELDS = ['settings', 'kittens', 'breeders', 'retired', 'archive', 'shows', 'videos', 'reviews', 'faq'];
+
+let idCounter = 0;
+const newId = () => 'n' + Date.now().toString(36) + (++idCounter);
+
+function idb(mode, action) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('emerald_roksi', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('demo');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('demo', mode);
+      const req = action(tx.objectStore('demo'));
+      tx.oncomplete = () => { db.close(); resolve(req.result); };
+      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+    };
+  });
+}
+
+const snapshot = () => Object.fromEntries(DEMO_FIELDS.map(f => [f, state[f]]));
+
+async function saveDemoData() {
+  try {
+    await idb('readwrite', s => s.put(snapshot(), DEMO_KEY));
+    return true;
+  } catch (e) {
+    showToast('Не получилось сохранить: возможно, в браузере не хватает места');
+    return false;
+  }
+}
+
+function applyData(data) {
+  DEMO_FIELDS.forEach(f => {
+    if (f === 'settings' && data.settings) Object.assign(state.settings, data.settings);
+    else if (Array.isArray(data[f])) state[f] = data[f];
+  });
+  ensureIds();
+}
+
+// id нужны для кнопок «Изменить» и «Удалить»; чужие значения заменяем
+function ensureIds() {
+  DEMO_FIELDS.filter(f => f !== 'settings').forEach(f => state[f].forEach(i => {
+    if (!/^[\w-]+$/.test(i.id || '')) i.id = newId();
+  }));
+}
+
+async function loadDemoData() {
+  ensureIds();
+  try {
+    const data = await Promise.race([
+      idb('readonly', s => s.get(DEMO_KEY)),
+      new Promise(r => setTimeout(r, 1500))
+    ]) || JSON.parse(localStorage.getItem(DEMO_KEY));
+    if (data) applyData(data);
+  } catch (e) {}
+}
+
+async function resetDemoData() {
+  if (!confirm('Вернуть всё, как было? Все ваши изменения удалятся.')) return;
+  try { localStorage.removeItem(DEMO_KEY); await idb('readwrite', s => s.delete(DEMO_KEY)); } catch (e) {}
+  location.reload();
+}
+
+function exportDemoData() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot())], { type: 'application/json' }));
+  a.download = 'emerald-roksi-kopiya.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+async function importDemoData(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file || !confirm('Заменить всё на данные из копии?')) return;
+  try {
+    applyData(JSON.parse(await file.text()));
+  } catch (e) {
+    return showToast('Это не похоже на копию сайта');
+  }
+  renderAdmin();
+  if (await saveDemoData()) showToast('Копия загружена');
+}
+
+function videoEmbedUrl(url) {
+  let m = String(url || '').match(/^https?:\/\/(?:www\.)?rutube\.ru\/(?:video|shorts)\/([a-f0-9]{16,})/i);
+  if (m) return `https://rutube.ru/play/embed/${m[1]}`;
+  m = String(url || '').match(/^https?:\/\/(?:www\.|m\.)?(?:vk\.com|vk\.ru|vkvideo\.ru)\/(?:.*?[/=])?(?:video|clip)(-?\d+)_(\d+)/i);
+  return m ? `https://vk.com/video_ext.php?oid=${m[1]}&id=${m[2]}` : '';
+}
+
+// =========================================================================
 // УТИЛИТЫ И ЛАЙТБОКС ПРОСМОТРА ФОТОГРАФИЙ
 // =========================================================================
 function escapeHtml(str) {
@@ -86,6 +182,7 @@ function safeImg(src, alt, cls = 'w-full h-full object-cover', options = {}) {
   const zoomAttrs = zoomable
     ? `tabindex="0" role="button" aria-label="Увеличить фото: ${safeAlt}" data-zoom-src="${zoomSrc}" data-zoom-caption="${safeCaption}"`
     : '';
+  src = src || 'https://placehold.co/900x1100/EFEAE2/2F483E?text=Emerald+Roksi+DSX';
   const finalCls = zoomable ? `${cls} zoomable-photo` : cls;
   return `<img src="${escapeHtml(src)}" alt="${safeAlt}" ${loadAttrs} ${zoomAttrs} onerror="this.onerror=null;this.src='https://placehold.co/900x1100/EFEAE2/2F483E?text=Emerald+Roksi+DSX';" class="${finalCls}" />`;
 }
@@ -238,7 +335,29 @@ function closeMobileNav() {
   }
 }
 
+const PAGES = ['home', 'kittens', 'breeders', 'archive', 'retired', 'videos', 'contacts'];
+
+function pageFromHash() {
+  const id = location.hash.slice(1);
+  return PAGES.includes(id) ? id : 'home';
+}
+
+// Переход по клику: добавляем запись в историю, чтобы работала кнопка «Назад»
 function navigate(page) {
+  if (page !== pageFromHash()) {
+    history.pushState(null, '', page === 'home' ? location.pathname + location.search : '#' + page);
+  }
+  showPage(page);
+}
+
+window.addEventListener('popstate', () => {
+  closeModal();
+  closeImageLightbox();
+  closeMobileNav();
+  showPage(pageFromHash());
+});
+
+function showPage(page) {
   state.page = page;
   document.querySelectorAll('.nav-pill').forEach(btn => {
     if (btn.dataset.nav === page) {

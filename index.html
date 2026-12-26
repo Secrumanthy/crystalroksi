@@ -262,7 +262,7 @@
       <div class="border-t border-ink/10 py-4 px-4 text-center text-xs text-muted flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
         <span>© Питомник донских сфинксов «Emerald Roksi» (crystalroksi.ru)</span>
         <span class="text-copper">•</span>
-        <button onclick="openPrivacyModal()" class="hover:text-copper transition underline underline-offset-2">Политика конфиденциальности (152-ФЗ)</button>
+        <button onclick="openPrivacyModal()" class="hover:text-copper transition underline underline-offset-2">Политика конфиденциальности</button>
       </div>
     </footer>
   </div>
@@ -280,7 +280,7 @@
           </span>
           <h1 class="text-3xl sm:text-4xl font-bold text-ink mt-2">Здравствуйте, Оксана!</h1>
           <p class="text-sm text-muted mt-1">
-            Добавляйте котят, переносите выпускников в архив одной кнопкой, публикуйте новости с выставок и обновляйте контакты.
+            Выберите раздел: здесь можно добавить, изменить или удалить всё, что видят посетители.
           </p>
         </div>
         <button onclick="switchMode('site')"
@@ -290,26 +290,15 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-        <button id="admTabKittens" onclick="switchAdminTab('kittens')"
-          class="adm-tab p-4 rounded-2xl text-left border transition bg-emeraldDeep text-cream border-copper/50 shadow-md">
-          <i class="ph ph-paw-print text-2xl mb-1 block text-copperSoft"></i>
-          <div class="font-bold text-base">Котята</div>
-          <div class="text-xs opacity-80" id="admKittenStat">3 на витрине</div>
-        </button>
-        <button id="admTabShows" onclick="switchAdminTab('shows')"
-          class="adm-tab p-4 rounded-2xl text-left border transition liquid-glass text-ink hover:border-copper/40">
-          <i class="ph ph-trophy text-2xl mb-1 block text-copper"></i>
-          <div class="font-bold text-base">Выставки и новости</div>
-          <div class="text-xs text-muted">Добавить победу или запись</div>
-        </button>
-        <button id="admTabContacts" onclick="switchAdminTab('contacts')"
-          class="adm-tab p-4 rounded-2xl text-left border transition liquid-glass text-ink hover:border-copper/40">
-          <i class="ph ph-phone-call text-2xl mb-1 block text-emeraldDeep"></i>
-          <div class="font-bold text-base">Контакты</div>
-          <div class="text-xs text-muted">Телефон, почта, приветствие</div>
-        </button>
+      <p class="text-xs text-muted mb-4">Это пробная версия: изменения сохраняются только в вашем браузере, посетители их не видят.
+        <button type="button" onclick="resetDemoData()" class="underline text-emeraldDeep font-semibold">Вернуть всё, как было</button></p>
+
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button type="button" onclick="exportDemoData()" class="px-4 py-3 rounded-xl bg-surface border border-ink/15 text-sm font-bold">Скачать копию</button>
+        <label class="px-4 py-3 rounded-xl bg-surface border border-ink/15 text-sm font-bold cursor-pointer">Загрузить копию
+          <input type="file" accept=".json,application/json" class="hidden" onchange="importDemoData(this)" /></label>
       </div>
+      <div id="adminTabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6"></div>
 
       <div id="adminMain"></div>
     </div>

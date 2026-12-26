@@ -275,7 +275,7 @@ document.addEventListener('keydown', (e) => {
     }
     const mb = document.getElementById('modalBackdrop');
     if (mb && !mb.classList.contains('hidden')) {
-      closeModal();
+      requestCloseModal();
       return;
     }
     closeMobileNav();

@@ -206,6 +206,8 @@ const HOME_GREETINGS = [
 ];
 
 const state = {
+  faq: FAQ_ITEMS,
+  reviews: HOME_GREETINGS,
   mode: 'site',
   page: 'home',
   adminTab: 'kittens',
@@ -220,6 +222,11 @@ const state = {
   archiveYear: 'all',
 
   settings: {
+    heroPhoto: '',
+    portraitPhoto: '',
+    certPhoto: '',
+    quote: '«Красота — это понятие многозначное… Кто-то считает, что человек красив своей внешностью. Для других красота выражается в поступках людей, их идеях, целях, в благородстве души. Животным не дано понимать, что такое собственная красота. Оценить и подметить её сможет только человек…»',
+    tagline: 'Донской сфинкс — это тепло кожи, интеллект и преданность, которые чувствуешь с первого прикосновения.',
     breeder: 'Оксана Бойко',
     phone: '8 909 777 50 26',
     telegram: '+79097775026',
@@ -238,7 +245,7 @@ const state = {
       dsx: 'DSX 1.0 a 09',
       colorPlain: 'Голубой с белым (биколор)',
       coat: 'Голый',
-      mother: 'Kukla NatalyDon (окрас n)',
+      mother: 'Kykla NatalyDon (окрас n)',
       father: 'Etalon Emerald Roksi (окрас a)',
       status: 'Свободен',
       photo: SPHYNX_PHOTOS.kitten1,
@@ -252,7 +259,7 @@ const state = {
       dsx: 'DSX 0.1 g',
       colorPlain: 'Голубо-кремовая черепаха',
       coat: 'Велюр',
-      mother: 'Kukla NatalyDon (окрас n)',
+      mother: 'Kykla NatalyDon (окрас n)',
       father: 'Etalon Emerald Roksi (окрас a)',
       status: 'Свободен',
       photo: SPHYNX_PHOTOS.kitten2,
@@ -266,7 +273,7 @@ const state = {
       dsx: 'DSX 1.0 e',
       colorPlain: 'Кремовый',
       coat: 'Флок',
-      mother: 'Kukla NatalyDon (окрас n)',
+      mother: 'Kykla NatalyDon (окрас n)',
       father: 'Etalon Emerald Roksi (окрас a)',
       status: 'Резерв',
       photo: SPHYNX_PHOTOS.kitten3,
@@ -276,7 +283,7 @@ const state = {
 
   breeders: [
     {
-      name: 'Kukla NatalyDon',
+      name: 'Kykla NatalyDon',
       role: 'Племенная кошка',
       dsx: 'DSX 0.1 n (black)',
       birth: '16.08.2024',
@@ -285,19 +292,28 @@ const state = {
       photo: SPHYNX_PHOTOS.breederKukla
     },
     {
-      name: 'Царь Николай Emerald Roksi',
-      role: 'Племенной кот (оставлен в питомнике)',
-      dsx: 'DSX 1.0 a (голубой)',
-      birth: '01.05.2026',
-      parents: 'Etalon Emerald Roksi × Gotika Don Moy Kapriz & Ketrin Ket* RU g',
-      titles: 'Молодой производитель, продолжение линий Emerald Roksi',
+      name: 'Samara Emerald Roksi',
+      role: 'Племенная кошка',
+      dsx: 'DSX 0.1 g (голубой черепаховый)',
+      birth: '07.08.2025',
+      parents: 'Питомник Emerald Roksi',
+      titles: '—',
+      photo: SPHYNX_PHOTOS.breederTsar
+    },
+    {
+      name: 'Slava Emerald Roksi',
+      role: 'Племенная кошка',
+      dsx: 'DSX 0.1 g (голубой черепаховый)',
+      birth: '07.08.2025',
+      parents: 'Питомник Emerald Roksi',
+      titles: '—',
       photo: SPHYNX_PHOTOS.breederTsar
     },
     {
       name: 'Gotika Don Moy Kapriz & Ketrin Ket* RU',
       role: 'Племенная кошка',
       dsx: 'DSX 0.1 g (голубой черепаховый)',
-      birth: '—',
+      birth: '01.04.2022',
       parents: 'Питомник «Дон Мой Каприз» & Ketrin Ket* RU (Марина Калинина и Екатерина Попова)',
       titles: 'Чемпион породы AFC (Осенний блюз, 2 место среди взрослых)',
       photo: SPHYNX_PHOTOS.breederGotika
@@ -306,7 +322,7 @@ const state = {
       name: 'Daryana Gold TaMerLan',
       role: 'Племенная кошка',
       dsx: 'DSX 0.1 f 33 (чёрная черепаха пойнт)',
-      birth: '—',
+      birth: '28.04.2022',
       parents: 'Питомник Gold TaMerLan (Татьяна Мерзликина)',
       titles: 'CAC WCF, Nom BIS, Best Opposite Sex, Лучшая II в породе AFC',
       photo: SPHYNX_PHOTOS.breederDaryana
@@ -346,7 +362,7 @@ const state = {
     { name: 'Цирилла', date: '01.05.2026', year: '2026', color: 'DSX 1.0 а (голубой)', father: 'Etalon Emerald Roksi', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'г. Гурьевск' },
     { name: 'Царь Николай', date: '01.05.2026', year: '2026', color: 'DSX 1.0 а (голубой)', father: 'Etalon Emerald Roksi', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'Удержан питомником' },
     { name: 'Тайфун', date: '01.05.2026', year: '2026', color: 'DSX 1.0 е (кремовый)', father: 'Etalon Emerald Roksi', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'г. Калининград' },
-    { name: 'Huligan', date: '07.11.2025', year: '2025', color: 'DSX 1.0 а (голубой)', father: 'Etalon Emerald Roksi', mother: 'Kukla Nataly Don (г. Ставрополь)', city: 'г. Калининград' },
+    { name: 'Huligan', date: '07.11.2025', year: '2025', color: 'DSX 1.0 а (голубой)', father: 'Etalon Emerald Roksi', mother: 'Kykla NatalyDon (г. Ставрополь)', city: 'г. Калининград' },
     { name: 'Umnitsa', date: '02.10.2025', year: '2025', color: 'DSX 0.1 g (голубой черепаховый)', father: 'Etalon Emerald Roksi', mother: 'Daryana Gold TaMerLan', city: 'п. Взморье' },
     { name: 'Uran', date: '02.10.2025', year: '2025', color: 'DSX 1.0 n (чёрный)', father: 'Etalon Emerald Roksi', mother: 'Daryana Gold TaMerLan', city: 'г. Калининград' },
     { name: 'Serge', date: '07.08.2025', year: '2025', color: 'DSX 1.0 а (голубой)', father: 'Etalon Emerald Roksi', mother: 'Gotika Don Moy Kapriz & Ketrin Ket* RU g', city: 'г. Калининград' },

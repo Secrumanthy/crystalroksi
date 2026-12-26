@@ -31,7 +31,8 @@ function renderShowCard(s) {
         <div class="lg:w-3/4 space-y-2">
           <h3 class="text-xl sm:text-2xl font-bold text-ink">${escapeHtml(s.title)}</h3>
           <p class="text-sm text-ink/85 leading-relaxed">${escapeHtml(s.results)}</p>
-          <p class="text-xs text-muted">${escapeHtml(s.judges)}</p>
+          <p class="text-xs text-muted">${escapeHtml(s.judges || '')}</p>
+          ${s.photo ? safeImg(s.photo, s.title, 'w-full max-w-sm rounded-2xl') : ''}
 
           ${hasStory ? `
             <div class="pt-2">
@@ -129,7 +130,7 @@ function renderHome() {
             <div class="lg:col-span-5 relative h-[430px] sm:h-[520px] flex items-center justify-center lg:justify-end">
               <div data-mouse-depth="0.03" data-scroll-parallax="-0.06"
                 class="relative w-[84%] sm:w-[360px] lg:w-[390px] h-[390px] sm:h-[490px] rounded-[2rem] overflow-hidden shadow-2xl border border-copper/35 bg-sand z-10">
-                ${safeImg(SPHYNX_PHOTOS.heroMain, 'Донской сфинкс питомника Emerald Roksi', 'w-full h-full object-cover', { eager: true, caption: 'Донской сфинкс питомника Emerald Roksi · г. Гурьевск' })}
+                ${safeImg(state.settings.heroPhoto || SPHYNX_PHOTOS.heroMain, 'Донской сфинкс питомника Emerald Roksi', 'w-full h-full object-cover', { eager: true, caption: 'Донской сфинкс питомника Emerald Roksi · г. Гурьевск' })}
                 <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/55 via-transparent to-transparent"></div>
                 <div class="pointer-events-none absolute bottom-5 left-5 right-5 text-cream flex items-end justify-between gap-2">
                   <div class="pl-0 sm:pl-2">
@@ -162,7 +163,7 @@ function renderHome() {
         <div class="border-l-2 border-copper/60 pl-6 sm:pl-10">
           <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper mb-4">Характер породы DSX</div>
           <p id="scrollTagline" class="text-2xl sm:text-4xl lg:text-[2.65rem] font-semibold text-ink leading-[1.2] tracking-tight">
-            ${'Донской сфинкс — это тепло кожи, интеллект и преданность, которые чувствуешь с первого прикосновения.'.split(' ').map(w => `<span class="tagline-word">${w}</span>`).join('')}
+            ${state.settings.tagline.split(/\s+/).map(w => `<span class="tagline-word">${escapeHtml(w)}</span>`).join('')}
           </p>
         </div>
       </section>
@@ -173,6 +174,7 @@ function renderHome() {
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <!-- Портретное место под фото заводчика -->
             <div class="lg:col-span-4">
+              ${state.settings.portraitPhoto ? safeImg(state.settings.portraitPhoto, state.settings.breeder, 'w-full aspect-[4/5] object-cover rounded-[1.75rem]') : `
               <!-- ЗАМЕНИТЬ НА РЕАЛЬНОЕ ФОТО ОКСАНЫ: вставьте сюда <img> с фото заводчика -->
               <div class="relative aspect-[4/5] rounded-[1.75rem] border-2 border-dashed border-copper/40 bg-gradient-to-br from-surface via-sand/70 to-copperSoft/40 p-6 flex flex-col items-center justify-center text-center shadow-inner overflow-hidden">
                 <div class="w-16 h-16 rounded-full bg-emeraldDeep/10 border border-copper/35 text-emeraldDeep flex items-center justify-center mb-4">
@@ -187,6 +189,7 @@ function renderHome() {
                   Emerald Roksi · г. Гурьевск
                 </span>
               </div>
+              `}
             </div>
 
             <!-- Текст и цитата от первого лица -->
@@ -206,7 +209,7 @@ function renderHome() {
               </div>
 
               <blockquote class="relative rounded-3xl bg-surface/85 border-l-4 border-copper p-5 sm:p-7 text-sm sm:text-base text-ink/90 leading-relaxed shadow-sm">
-                «Красота — это понятие многозначное… Кто-то считает, что человек красив своей внешностью. Для других красота выражается в поступках людей, их идеях, целях, в благородстве души. Животным не дано понимать, что такое собственная красота. Оценить и подметить её сможет только человек…»
+                ${escapeHtml(state.settings.quote)}
               </blockquote>
 
               <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -378,7 +381,7 @@ function renderHome() {
         </div>
 
         <div class="space-y-3">
-          ${FAQ_ITEMS.map((item, idx) => `
+          ${state.faq.map((item, idx) => `
             <div class="faq-item liquid-glass rounded-2xl overflow-hidden ${state.openFaq === idx ? 'is-open' : ''}">
               <button onclick="toggleFaq(${idx})" class="w-full p-5 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-ink hover:bg-white/40 transition">
                 <span>${escapeHtml(item.q)}</span>
@@ -460,10 +463,12 @@ function renderDocumentsSection() {
                   <div><strong class="text-ink">Владелец:</strong> ${escapeHtml(state.settings.breeder)}</div>
                 </div>
 
+                ${state.settings.certPhoto ? safeImg(state.settings.certPhoto, 'Сертификат питомника WCF', 'w-full mt-5 rounded-xl') : `
                 <div class="mt-5 px-3.5 py-2.5 rounded-xl border border-dashed border-copper/40 bg-cream/85 text-[11px] text-muted leading-snug">
                   <span class="font-semibold text-copper block">Место под скан сертификата WCF</span>
                   Здесь отобразится оригинальный документ с возможностью увеличения по клику
                 </div>
+                `}
               </div>
 
               <div class="mt-3.5 flex items-center justify-between text-xs text-muted px-1">
@@ -506,6 +511,7 @@ function renderDocumentsSection() {
 
 // Блок «Приветы из дома» — отзывы владельцев выпускников (1.3)
 function renderHomeGreetingsSection(embedded = false) {
+  if (!state.reviews.length) return '';
   const wrapperClass = embedded
     ? 'mt-16 pt-12 border-t border-ink/10 reveal'
     : 'max-w-7xl mx-auto px-4 sm:px-6 py-16 reveal';
@@ -523,7 +529,7 @@ function renderHomeGreetingsSection(embedded = false) {
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        ${HOME_GREETINGS.map(g => `
+        ${state.reviews.map(g => `
           <article class="liquid-glass rounded-[1.75rem] overflow-hidden flex flex-col justify-between group">
             <div>
               <div class="relative aspect-[4/3] bg-sand overflow-hidden">
@@ -576,15 +582,15 @@ function renderWaitlistCard(variant = 'full', hasReserved = false) {
           </div>
           <h3 class="text-2xl font-bold text-ink mt-1">Ищете другой окрас или планируете малыша позже?</h3>
           <p class="text-sm text-muted mt-1.5 leading-relaxed">
-            Оставьте контакт — мы заранее сообщим о рождении нового помёта, пришлём первые фото и поможем подобрать котёнка под ваш характер и образ жизни.
+            Напишите нам — мы заранее сообщим о рождении нового помёта, пришлём первые фото и поможем подобрать котёнка под ваш характер и образ жизни.
           </p>
         </div>
         <div class="flex flex-wrap gap-2.5 shrink-0">
-          <button type="button" onclick="openWaitlistModal()"
-            class="px-5 py-3 rounded-2xl bg-emeraldDeep text-cream text-xs sm:text-sm font-semibold hover:bg-emeraldHover border border-copper/40 transition shadow-sm inline-flex items-center gap-2">
-            <i class="ph ph-bell text-copperSoft text-base"></i>
-            <span>Записаться в лист ожидания</span>
-          </button>
+          <a href="tel:${escapeHtml(state.settings.phone.replace(/[^+\d]/g, ''))}"
+            class="px-5 py-3 rounded-2xl bg-emeraldDeep text-cream text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
+            <i class="ph ph-phone text-copperSoft text-base"></i>
+            <span>Позвонить</span>
+          </a>
           <a href="https://wa.me/${getWhatsAppNumber()}?text=${waWaitlistText}" target="_blank" rel="noopener noreferrer"
             class="px-4 py-3 rounded-2xl bg-sand text-ink text-xs sm:text-sm font-semibold hover:bg-copperSoft hover:text-copper transition inline-flex items-center gap-2">
             <i class="ph ph-whatsapp-logo text-base"></i>
@@ -605,97 +611,28 @@ function renderWaitlistCard(variant = 'full', hasReserved = false) {
     : 'Сейчас все малыши нашли семьи';
 
   return `
-    <div class="liquid-glass rounded-[2rem] p-6 sm:p-10 border border-copper/35 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-      <div class="lg:col-span-6 space-y-4">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-copperSoft text-copper font-mono-code text-[11px] uppercase tracking-wider font-semibold">
-          <i class="ph ph-bell text-sm"></i>
-          <span>Лист ожидания · Планы питомника</span>
-        </div>
-        <h3 class="text-2xl sm:text-3xl font-bold text-ink leading-tight">${headline}</h3>
-        <p class="text-sm sm:text-base text-muted leading-relaxed">
-          В монопородном питомнике котята рождаются не каждый месяц — мы заботимся о здоровье мам и малышей. Оставьте контакт, и мы первыми сообщим вам о новом помёте, до публикации на сайте.
-        </p>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <a href="https://wa.me/${getWhatsAppNumber()}?text=${waWaitlistText}" target="_blank" rel="noopener noreferrer"
-            class="px-4 py-2.5 rounded-xl bg-copperSoft text-copper text-xs font-semibold hover:bg-copper hover:text-white transition inline-flex items-center gap-2">
-            <i class="ph ph-whatsapp-logo text-base"></i>
-            <span>Написать в WhatsApp</span>
-          </a>
-          <a href="${escapeHtml(tgWaitlistUrl)}" target="_blank" rel="noopener noreferrer"
-            class="px-4 py-2.5 rounded-xl bg-surface text-emeraldDeep border border-emeraldDeep/25 text-xs font-semibold hover:bg-emeraldDeep hover:text-cream transition inline-flex items-center gap-2">
-            <i class="ph ph-telegram-logo text-base"></i>
-            <span>Написать в Telegram</span>
-          </a>
-        </div>
+    <div class="liquid-glass rounded-[2rem] p-6 sm:p-10 border border-copper/35 space-y-4 max-w-3xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-copperSoft text-copper font-mono-code text-[11px] uppercase tracking-wider font-semibold">
+        <i class="ph ph-bell text-sm"></i>
+        <span>Лист ожидания · Планы питомника</span>
       </div>
-
-      <form onsubmit="submitWaitlistForm(event)" class="lg:col-span-6 bg-surface/90 rounded-3xl p-5 sm:p-6 border border-ink/10 space-y-3 shadow-sm">
-        <div class="text-sm font-bold text-ink">Узнать о новом помёте первыми</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input required minlength="2" type="text" placeholder="Ваше имя *"
-            class="w-full px-4 py-3 rounded-2xl bg-cream/60 border border-ink/15 text-sm focus:outline-none focus:border-copper" />
-          <input required minlength="5" type="text" placeholder="Телефон или Telegram *"
-            class="w-full px-4 py-3 rounded-2xl bg-cream/60 border border-ink/15 text-sm focus:outline-none focus:border-copper" />
-        </div>
-        <select class="w-full px-4 py-3 rounded-2xl bg-cream/60 border border-ink/15 text-sm focus:outline-none focus:border-copper text-ink">
-          <option value="Любой малыш">Пожелания: не важно (рассмотрим всех малышей)</option>
-          <option value="Голый мальчик">Мальчик (1.0) · Голый</option>
-          <option value="Голая девочка">Девочка (0.1) · Голая</option>
-          <option value="Велюр или флок">Велюр или флок (мальчик / девочка)</option>
-          <option value="Браш">Браш (волнистая шерсть)</option>
-        </select>
-        <label class="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
-          <input required type="checkbox" class="mt-0.5 accent-emeraldDeep" />
-          <span>Соглашаюсь на обработку данных для связи и принимаю <button type="button" onclick="openPrivacyModal()" class="text-emeraldDeep underline hover:text-copper">Политику конфиденциальности</button></span>
-        </label>
-        <button type="submit"
-          class="w-full py-3.5 rounded-2xl bg-emeraldDeep text-cream text-sm font-semibold hover:bg-emeraldHover border border-copper/40 transition shadow-md">
-          Записаться в лист ожидания
-        </button>
-      </form>
+      <h3 class="text-2xl sm:text-3xl font-bold text-ink leading-tight">${headline}</h3>
+      <p class="text-sm sm:text-base text-muted leading-relaxed">
+        Позвоните или напишите Оксане, и она сообщит вам о новом помёте.
+      </p>
+      <div class="flex flex-wrap justify-center gap-2 pt-1">
+        <a href="tel:${escapeHtml(state.settings.phone.replace(/[^+\d]/g, ''))}" class="px-4 py-2.5 rounded-xl bg-emeraldDeep text-cream text-xs font-semibold inline-flex items-center gap-2">
+          <i class="ph ph-phone text-base"></i><span>Позвонить</span>
+        </a>
+        <a href="https://wa.me/${getWhatsAppNumber()}?text=${waWaitlistText}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-copperSoft text-copper text-xs font-semibold inline-flex items-center gap-2">
+          <i class="ph ph-whatsapp-logo text-base"></i><span>WhatsApp</span>
+        </a>
+        <a href="${escapeHtml(tgWaitlistUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-surface text-emeraldDeep border border-emeraldDeep/25 text-xs font-semibold inline-flex items-center gap-2">
+          <i class="ph ph-telegram-logo text-base"></i><span>Telegram</span>
+        </a>
+      </div>
     </div>
   `;
-}
-
-function openWaitlistModal() {
-  document.getElementById('modalBody').innerHTML = `
-    <button onclick="closeModal()" aria-label="Закрыть" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-sand text-ink flex items-center justify-center hover:bg-copperSoft">
-      <i class="ph ph-x"></i>
-    </button>
-    <div class="font-mono-code text-xs text-copper uppercase tracking-wider font-semibold">Лист ожидания · Планы питомника</div>
-    <h3 class="text-2xl sm:text-3xl font-bold text-ink mt-1">Узнать о новом помёте первыми</h3>
-    <p class="text-sm text-muted mt-2 leading-relaxed">
-      Оставьте ваши контакты и пожелания — как только родятся малыши, Оксана свяжется с вами и покажет котят до публикации на сайте.
-    </p>
-    <form onsubmit="submitWaitlistForm(event, true)" class="mt-5 space-y-3">
-      <input required minlength="2" type="text" placeholder="Ваше имя *"
-        class="w-full px-4 py-3 rounded-2xl bg-cream/60 border border-ink/15 text-sm focus:outline-none focus:border-copper" />
-      <input required minlength="5" type="text" placeholder="Телефон или Telegram *"
-        class="w-full px-4 py-3 rounded-2xl bg-cream/60 border border-ink/15 text-sm focus:outline-none focus:border-copper" />
-      <select class="w-full px-4 py-3 rounded-2xl bg-cream/60 border border-ink/15 text-sm focus:outline-none focus:border-copper text-ink">
-        <option value="Любой малыш">Пожелания: рассмотрим любого малыша</option>
-        <option value="Голый мальчик">Мальчик (1.0) · Голый</option>
-        <option value="Голая девочка">Девочка (0.1) · Голая</option>
-        <option value="Велюр или флок">Велюр или флок</option>
-        <option value="Браш">Браш</option>
-      </select>
-      <label class="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
-        <input required type="checkbox" class="mt-0.5 accent-emeraldDeep" />
-        <span>Соглашаюсь на обработку данных и принимаю <button type="button" onclick="openPrivacyModal()" class="text-emeraldDeep underline hover:text-copper">Политику конфиденциальности</button></span>
-      </label>
-      <button type="submit" class="w-full py-3.5 rounded-2xl bg-emeraldDeep text-cream text-sm font-semibold hover:bg-emeraldHover border border-copper/40 transition">
-        Записаться в лист ожидания
-      </button>
-    </form>
-  `;
-  showModal();
-}
-
-function submitWaitlistForm(e, fromModal = false) {
-  e.preventDefault();
-  e.target.reset();
-  if (fromModal) closeModal();
-  showToast('Вы в листе ожидания! Мы сообщим вам о новом помёте.');
 }
 
 // =========================================================================
@@ -1107,7 +1044,7 @@ function renderVideos() {
             <div class="tilt-glare"></div>
             <div>
               <div class="relative h-56 bg-sand cursor-pointer group overflow-hidden" onclick="openVideoModal('${escapeHtml(v.id)}')">
-                ${safeImg(v.photo, v.title, 'w-full h-full object-cover', { zoomable: false })}
+                ${safeImg(v.photo || SPHYNX_PHOTOS.kitten1, v.title, 'w-full h-full object-cover', { zoomable: false })}
                 <div class="absolute inset-0 bg-ink/25 group-hover:bg-ink/35 transition flex items-center justify-center">
                   <div class="w-14 h-14 rounded-full liquid-glass photo-pill-glass text-copper flex items-center justify-center text-xl shadow-lg">
                     <i class="ph-fill ph-play"></i>
@@ -1178,29 +1115,15 @@ function renderContacts() {
         </div>
 
         <div class="lg:col-span-6 liquid-glass rounded-[2rem] p-6 sm:p-10">
-          <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper">Обратная связь</div>
-          <h2 class="text-3xl font-bold text-ink mt-1">Задать вопрос</h2>
-          <p class="text-sm text-muted mt-2">Оставьте ваши контакты — мы свяжемся с вами, ответим на вопросы о породе и покажем котят по видеосвязи.</p>
-          <form onsubmit="submitContactForm(event)" class="mt-6 space-y-3">
-            <input required minlength="2" type="text" placeholder="Ваше имя *" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm focus:outline-none focus:border-copper" />
-            <input required minlength="5" type="text" placeholder="Телефон или Telegram *" class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm focus:outline-none focus:border-copper" />
-            <textarea rows="3" placeholder="Какого котёнка вы ищете (пол, окрас, тип покрова)..." class="w-full px-4 py-3 rounded-2xl bg-surface border border-ink/15 text-sm focus:outline-none focus:border-copper"></textarea>
-            <label class="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
-              <input required type="checkbox" class="mt-0.5 accent-emeraldDeep" />
-              <span>Я даю согласие на обработку персональных данных и принимаю <button type="button" onclick="openPrivacyModal()" class="text-emeraldDeep underline hover:text-copper">Политику конфиденциальности</button></span>
-            </label>
-            <button type="submit" class="w-full py-3.5 rounded-2xl bg-emeraldDeep text-cream text-sm font-semibold hover:bg-emeraldHover border border-copper/40 transition">
-              Отправить сообщение
-            </button>
-          </form>
+          <div class="font-mono-code text-xs uppercase tracking-[0.2em] text-copper">Есть вопрос?</div>
+          <h2 class="text-3xl font-bold text-ink mt-1">Напишите или позвоните</h2>
+          <p class="text-sm text-muted mt-2 leading-relaxed">Оксана ответит на вопросы о породе и покажет котят по видеосвязи. Удобнее всего сразу указать, какого котёнка вы ищете: пол, окрас, тип покрова.</p>
+          <a href="mailto:${escapeHtml(state.settings.email)}?subject=${encodeURIComponent('Вопрос о котёнке')}"
+            class="mt-6 w-full py-3.5 rounded-2xl bg-emeraldDeep text-cream text-sm font-semibold inline-flex items-center justify-center gap-2">
+            <i class="ph ph-envelope text-copperSoft text-base"></i><span>Написать на почту</span>
+          </a>
         </div>
       </div>
     </div>
   `;
-}
-
-function submitContactForm(e) {
-  e.preventDefault();
-  e.target.reset();
-  showToast('Сообщение успешно отправлено!');
 }

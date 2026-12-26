@@ -124,7 +124,7 @@ function waitForPreloaderAssets(onProgress) {
   });
   const tasks = [
     document.fonts ? document.fonts.ready : Promise.resolve(),
-    loadImage(SPHYNX_PHOTOS.heroMain),
+    loadImage(state.settings.heroPhoto || SPHYNX_PHOTOS.heroMain),
     loadImage(SPHYNX_PHOTOS.heroFloat),
     new Promise(resolve => {
       if (document.readyState === 'complete') resolve();

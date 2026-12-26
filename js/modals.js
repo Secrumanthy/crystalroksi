@@ -7,12 +7,13 @@ function showModal() {
 }
 
 function closeModal() {
+  editorDirty = false;
   document.getElementById('modalBackdrop').classList.add('hidden');
   syncBodyScrollLock();
 }
 
 function onModalBackdrop(e) {
-  if (e.target.id === 'modalBackdrop') closeModal();
+  if (e.target.id === 'modalBackdrop') requestCloseModal();
 }
 
 function openKittenModal(id) {
@@ -69,11 +70,8 @@ function openVideoModal(id) {
     </button>
     <div class="font-mono-code text-xs text-copper font-semibold">${escapeHtml(v.source)} · ${escapeHtml(v.date)}</div>
     <h3 class="text-2xl font-bold text-ink mt-1 mb-4">${escapeHtml(v.title)}</h3>
-    <div class="rounded-2xl bg-ink text-cream aspect-video flex flex-col items-center justify-center p-6 text-center">
-      <i class="ph-fill ph-play-circle text-5xl text-copperSoft mb-2"></i>
-      <div class="text-sm font-semibold">Плеер видеосюжета (${escapeHtml(v.duration)})</div>
-      <p class="text-xs text-cream/70 mt-1">В рабочей версии здесь воспроизводится ролик из VK Видео или Rutube.</p>
-    </div>
+    ${videoEmbedUrl(v.url) ? `<iframe src="${videoEmbedUrl(v.url)}" title="${escapeHtml(v.title)}" class="w-full aspect-video rounded-2xl bg-ink" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>` : `<div class="rounded-2xl bg-sand p-8 text-center text-sm text-muted">Ссылка на видео пока не добавлена.</div>`}
+    ${/^https?:\/\//i.test(v.url || '') ? `<a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-3 text-sm underline text-emeraldDeep">Открыть на сайте видео</a>` : ''}
     <p class="text-sm text-muted mt-4 leading-relaxed">${escapeHtml(v.desc)}</p>
   `;
   showModal();
@@ -84,21 +82,11 @@ function openPrivacyModal() {
     <button onclick="closeModal()" aria-label="Закрыть" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-sand text-ink flex items-center justify-center hover:bg-copperSoft">
       <i class="ph ph-x"></i>
     </button>
-    <div class="font-mono-code text-xs text-copper uppercase tracking-wider font-semibold">Редакция от [Дата публикации] · 152-ФЗ РФ</div>
-    <h3 class="text-2xl sm:text-3xl font-bold text-ink mt-1">Политика обработки персональных данных и использования cookie</h3>
+    <h3 class="text-2xl sm:text-3xl font-bold text-ink mt-1 pr-10">Конфиденциальность</h3>
     <div class="mt-4 space-y-3 text-sm text-muted leading-relaxed">
-      <p><strong class="text-ink">1. Общие положения и оператор.</strong> Настоящая Политика составлена в соответствии с Федеральным законом РФ от 27.07.2006 № 152-ФЗ «О персональных данных» и определяет порядок обработки и защиты данных на сайте <span class="text-emeraldDeep font-semibold">crystalroksi.ru</span> (питомник «Emerald Roksi / Crystal Roksi»).<br />
-      Оператор: <span class="text-ink font-medium">Бойко Оксана [Отчество]</span>, статус: <span class="text-ink font-medium">[физическое лицо / самозанятая / ИП]</span>, ИНН: <span class="text-ink font-medium">[ИНН Оксаны]</span>, адрес: <span class="text-ink font-medium">[Город, область / почтовый адрес для обращений]</span>.</p>
-
-      <p><strong class="text-ink">2. Какие данные обрабатываются.</strong> Сайт не собирает паспортные данные, платёжные реквизиты и биометрию. Пользователь может добровольно передать через форму обратной связи или мессенджеры: имя, номер телефона, адрес электронной почты, ник в мессенджере и текст сообщения.</p>
-
-      <p><strong class="text-ink">3. Цели и способы обработки.</strong> Данные используются исключительно для обратной связи, консультации о породе донской сфинкс, ответа о наличии котят и согласования их передачи. Действия с данными: сбор, запись, систематизация, хранение, уточнение и удаление (автоматизированным и неавтоматизированным способами).</p>
-
-      <p><strong class="text-ink">4. Файлы cookie и технические данные.</strong> На сайте используются необходимые технические файлы cookie и локальное хранилище браузера (например, для сохранения вашего выбора о согласии с уведомлением о cookie). В случае подключения сервисов веб-аналитики (например, <span class="text-ink font-medium">[Яндекс.Метрика — если будет подключена]</span>) могут обрабатываться обезличенные данные: IP-адрес, тип браузера и устройства.</p>
-
-      <p><strong class="text-ink">5. Сроки хранения и передача третьим лицам.</strong> Персональные данные хранятся до достижения целей обратной связи или до момента отзыва согласия пользователем (но не более <span class="text-ink font-medium">[например, 1 года]</span> после последнего обращения). Данные не передаются третьим лицам, за исключением случаев, предусмотренных законом РФ.</p>
-
-      <p><strong class="text-ink">6. Права пользователя и отзыв согласия.</strong> Пользователь вправе запросить уточнение, блокировку или удаление своих данных, а также отозвать согласие на обработку, направив письмо на <span class="text-emeraldDeep font-semibold">${escapeHtml(state.settings.email)}</span> или позвонив по телефону <span class="text-emeraldDeep font-semibold">${escapeHtml(state.settings.phone)}</span>.</p>
+      <p>На сайте нет форм и регистрации, мы не просим оставлять персональные данные. Связаться с питомником можно по телефону, почте или в мессенджере: тогда действуют правила выбранного сервиса.</p>
+      <p>Браузер запоминает на вашем устройстве, что вы закрыли это уведомление и уже видели заставку.</p>
+      <p>Шрифты, значки и часть фотографий загружаются со сторонних серверов, которые при этом получают ваш IP-адрес.</p>
     </div>
     <button onclick="closeModal()" class="mt-6 w-full py-3 rounded-xl bg-emeraldDeep text-cream text-xs font-semibold hover:bg-emeraldHover transition">
       Понятно, закрыть
